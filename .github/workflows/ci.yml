@@ -1,0 +1,213 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  backend:
+    name: Backend (fmt, clippy, tests, OpenAPI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: Formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (warnings are errors)
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Unit and integration tests
+        run: cargo test --workspace --all-features
+
+      - name: OpenAPI document is up to date
+        run: cargo test -p server openapi_snapshot_is_up_to_date -- --nocapture
+
+  backend-api:
+    name: Backend API against real PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: dbm_it
+          POSTGRES_USER: dbm
+          POSTGRES_PASSWORD: dbm_secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dbm -d dbm_it"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://dbm:dbm_secret@127.0.0.1:5432/dbm_it
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: API contract tests
+        run: cargo test -p server --test api -- --nocapture
+
+  frontend:
+    name: Frontend (lint, types, unit tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install dependencies
+        run: deno install --frozen
+
+      - name: Prettier and ESLint
+        run: deno task lint
+
+      - name: Svelte and TypeScript check
+        run: deno task check
+
+      - name: Generated client matches openapi.json
+        run: |
+          deno task api:types
+          git diff --exit-code -- src/lib/api-schema.d.ts
+
+      - name: Unit tests
+        run: deno task test:unit
+
+      - name: Production build
+        run: deno task build
+
+  e2e:
+    name: End-to-end (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install dependencies
+        run: deno install --frozen
+
+      - name: Install Chromium with system libraries
+        run: deno run -A npm:playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: deno task test:e2e
+
+      - name: Upload the report when a test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
+
+  compose:
+    name: Compose smoke test + full-stack E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare the environment
+        run: cp .env.example .env
+
+      - name: Build and start the stack
+        run: docker compose up -d --build
+
+      - name: Wait for the gateway and check the API
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 3 http://localhost:8080/api/health >/dev/null; then
+              echo "gateway answered after ${attempt}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "gateway did not answer in 90s"
+          docker compose ps
+          docker compose logs --tail=200
+          exit 1
+
+      - name: The UI and the OpenAPI document are served
+        run: |
+          curl -fsS http://localhost:8080/ | grep -qi '<!doctype html>'
+          curl -fsS http://localhost:8080/api/openapi.json | grep -q '"openapi"'
+
+      - name: Load-test smoke run (fails the job on any request error)
+        working-directory: frontend
+        run: deno task load --target http://localhost:8080 --path /api/health --duration 10 --concurrency 8
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: deno install --frozen
+
+      - name: Install Chromium with system libraries
+        working-directory: frontend
+        run: deno run -A npm:playwright install --with-deps chromium
+
+      - name: Full-stack end-to-end tests against the running stack
+        working-directory: frontend
+        env:
+          FULL_STACK_BASE_URL: http://localhost:8080
+        run: deno task test:e2e:full
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail=300
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

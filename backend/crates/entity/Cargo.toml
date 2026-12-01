@@ -1,0 +1,18 @@
+# ============================================================================
+# `entity` crate — Code-first database entities
+# ----------------------------------------------------------------------------
+# Every struct here is the single source of truth for one database table.
+# The `migration` crate reads these entities when generating the `CREATE
+# TABLE` statements, so the schema can never drift away from the Rust code.
+# ============================================================================
+
+[package]
+name = "entity"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+sea-orm = { workspace = true }
+serde = { workspace = true }
+utoipa = { workspace = true }

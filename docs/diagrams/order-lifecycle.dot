@@ -1,0 +1,49 @@
+// Order status lifecycle (source for docs/diagrams/order-lifecycle.svg).
+// Regenerate with: deno task report:diagrams  (requires Graphviz `dot`).
+digraph order_lifecycle {
+  graph [
+    rankdir=LR,
+    bgcolor="white",
+    pad=0.2,
+    nodesep=0.35,
+    ranksep=0.45,
+    fontname="Noto Sans"
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Noto Sans",
+    fontsize=9,
+    color="#94a3b8",
+    fillcolor="#f8fafc",
+    penwidth=1.1,
+    margin="0.14,0.09"
+  ];
+  edge [
+    color="#64748b",
+    fontname="Noto Sans",
+    fontsize=8,
+    fontcolor="#475569",
+    penwidth=1.1,
+    arrowsize=0.7
+  ];
+
+  pending [label="PENDING"];
+  paid [label="PAID"];
+  shipped [label="SHIPPED"];
+  delivered [label="DELIVERED", fillcolor="#dcfce7", color="#16a34a"];
+  cancelled [label="CANCELLED", fillcolor="#fee2e2", color="#dc2626"];
+
+  pending -> paid;
+  paid -> shipped;
+  shipped -> delivered;
+
+  pending -> cancelled [style=dashed, color="#dc2626", constraint=false];
+  paid -> cancelled [style=dashed, color="#dc2626", constraint=false];
+  shipped -> cancelled [style=dashed, color="#dc2626", constraint=false];
+  delivered -> cancelled [style=dashed, color="#dc2626", constraint=false];
+  cancelled -> pending [style=dashed, color="#dc2626", label=" reopen\n (takes stock)"];
+
+  { rank=same; pending; paid; shipped; delivered; }
+  { rank=same; cancelled; }
+}

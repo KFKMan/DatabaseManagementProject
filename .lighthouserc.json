@@ -1,0 +1,61 @@
+{
+  "budget": {
+    "loadTime": 3000,
+    "domContentLoaded": 1500,
+    "firstContentfulPaint": 1500,
+    "largestContentfulPaint": 2500,
+    "timeToInteractive": 3000,
+    "totalByteWeight": 500000,
+    "domContentLoadedEventEnd": 1500,
+    "loadEventEnd": 3000
+  },
+  "resourceSizes": [
+    {
+      "resourceType": "script",
+      "budget": 150
+    },
+    {
+      "resourceType": "stylesheet",
+      "budget": 50
+    },
+    {
+      "resourceType": "image",
+      "budget": 200
+    },
+    {
+      "resourceType": "font",
+      "budget": 100
+    },
+    {
+      "resourceType": "total",
+      "budget": 500
+    }
+  ],
+  "resourceCounts": [
+    {
+      "resourceType": "third-party",
+      "budget": 10
+    }
+  ],
+  "timings": [
+    {
+      "metric": "first-contentful-paint",
+      "budget": 1500
+    },
+    {
+      "metric": "largest-contentful-paint",
+      "budget": 2500
+    }
+  ],
+  "assertions": {
+    "first-contentful-paint": {
+      "maxNumericValue": 1500
+    },
+    "largest-contentful-paint": {
+      "maxNumericValue": 2500
+    },
+    "cumulative-layout-shift": {
+      "maxNumericValue": 0.1
+    }
+  }
+}

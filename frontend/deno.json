@@ -1,0 +1,29 @@
+{
+	"nodeModulesDir": "auto",
+	"lock": "deno.lock",
+	"tasks": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "prettier --check . && eslint .",
+		"format": "prettier --write .",
+		"test:unit": "vitest --run",
+		"test:e2e": "playwright test",
+		"test:e2e:full": "playwright test --config playwright.full-stack.config.ts",
+		"test:e2e:install": "playwright install chromium",
+		"test": "deno task test:unit && deno task test:e2e",
+		"api:types": "openapi-typescript openapi.json -o src/lib/api-schema.d.ts && prettier --write src/lib/api-schema.d.ts",
+		"api:generate": "cd ../backend && cargo run --quiet --bin dbm-server -- --openapi > ../frontend/openapi.json && cd ../frontend && prettier --write openapi.json && deno task api:types",
+		"api:check": "cd ../backend && cargo test --quiet -p server openapi_snapshot_is_up_to_date",
+		"load": "deno run --allow-net scripts/load-test.ts"
+	},
+	"compilerOptions": {
+		"strict": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true
+	}
+}

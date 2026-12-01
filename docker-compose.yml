@@ -1,0 +1,75 @@
+# ============================================================================
+# TechMart — one command brings up the whole stack
+# ----------------------------------------------------------------------------
+#   cp .env.example .env      # optional: change passwords/ports
+#   docker compose up --build
+#
+# Browser:  http://localhost:8080        (Svelte UI through nginx)
+# API docs: http://localhost:8080/docs   (Swagger · /redoc · /scalar)
+# Postgres: localhost:15432              (for psql / pgAdmin)
+# ============================================================================
+
+name: techmart
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dbm_store}
+      POSTGRES_USER: ${POSTGRES_USER:-dbm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dbm_secret}
+    ports:
+      - "${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-dbm} -d ${POSTGRES_DB:-dbm_store}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-dbm}:${POSTGRES_PASSWORD:-dbm_secret}@db:5432/${POSTGRES_DB:-dbm_store}
+      DB_AUTO_MIGRATE: "true"
+      RUST_LOG: info,tower_http=info
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      ORIGIN: http://localhost:${APP_PORT:-8080}
+      API_PROXY: http://backend:8080
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      # `z` relabels this bind mount for SELinux-enforcing Podman hosts;
+      # Docker Compose accepts the same SELinux option.
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro,z
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

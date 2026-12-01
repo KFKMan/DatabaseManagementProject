@@ -1,0 +1,2792 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "TechMart Retail Information System API",
+		"description": "REST API for the Database Management course project.\n\nA store information system backed by PostgreSQL: categories, suppliers, products, customers, orders and order items. Every endpoint validates its input; constraint violations surface as HTTP 400/409 with a machine-readable error envelope.\n\nThis document is rendered by Swagger UI (`/docs`), ReDoc (`/redoc`) and Scalar (`/scalar`); all three work offline.",
+		"contact": {
+			"name": "TechMart Backend",
+			"email": "team@techmart.example"
+		},
+		"license": {
+			"name": "MIT"
+		},
+		"version": "0.1.0"
+	},
+	"paths": {
+		"/api/categories": {
+			"get": {
+				"tags": ["Categories"],
+				"summary": "GET /api/categories — every category with its product count.",
+				"operationId": "list_categories",
+				"parameters": [
+					{
+						"name": "search",
+						"in": "query",
+						"description": "Free text matched against name and description.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "sort",
+						"in": "query",
+						"description": "`name`, `name_desc`, `products_asc`, `products_desc`.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					},
+					{
+						"name": "per_page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Paged categories",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Page_CategoryDto"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": ["Categories"],
+				"summary": "POST /api/categories — create one.",
+				"operationId": "create_category",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CategoryInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CategoryDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Name already used",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/categories/{id}": {
+			"put": {
+				"tags": ["Categories"],
+				"summary": "PUT /api/categories/{id} — full update.",
+				"operationId": "update_category",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Category id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CategoryInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CategoryDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Name already used",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Categories"],
+				"summary": "DELETE /api/categories/{id} — refused if products reference it.",
+				"operationId": "delete_category",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Category id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Category still has products",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/currencies": {
+			"get": {
+				"tags": ["Currencies"],
+				"summary": "GET /api/currencies — every currency ordered by ISO code.",
+				"operationId": "list_currencies",
+				"responses": {
+					"200": {
+						"description": "Currencies and their minor-unit scale",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/CurrencyDto"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/customers": {
+			"get": {
+				"tags": ["Customers"],
+				"summary": "GET /api/customers — search across customers with order aggregates.",
+				"operationId": "list_customers",
+				"parameters": [
+					{
+						"name": "search",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "sort",
+						"in": "query",
+						"description": "`name`, `name_desc`, `email`, `email_desc`, `orders_desc`, `orders_asc`.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					},
+					{
+						"name": "per_page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Paged customers",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Page_CustomerDto"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": ["Customers"],
+				"summary": "POST /api/customers — create.",
+				"operationId": "create_customer",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CustomerInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CustomerDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "E-mail already registered",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/customers/{id}": {
+			"delete": {
+				"tags": ["Customers"],
+				"summary": "DELETE /api/customers/{id} — cascade delete.",
+				"operationId": "delete_customer",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Customer id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Deleted with all orders",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"tags": ["Customers"],
+				"summary": "PATCH /api/customers/{id} — partial update.",
+				"operationId": "patch_customer",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Customer id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CustomerPatch"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CustomerDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "E-mail already registered",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/dashboard": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "GET /api/dashboard — entity counts, revenue, low-stock warnings and the latest orders.",
+				"operationId": "dashboard",
+				"responses": {
+					"200": {
+						"description": "All KPIs",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DashboardDto"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/health": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "GET /api/health — liveness probe with a typed JSON body.",
+				"operationId": "health",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/orders": {
+			"get": {
+				"tags": ["Orders"],
+				"summary": "GET /api/orders — paged list with filters.",
+				"operationId": "list_orders",
+				"parameters": [
+					{
+						"name": "status",
+						"in": "query",
+						"description": "PENDING | PAID | SHIPPED | DELIVERED | CANCELLED.",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/OrderStatus"
+						}
+					},
+					{
+						"name": "customer_id",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					},
+					{
+						"name": "search",
+						"in": "query",
+						"description": "Free text matched against customer names and e-mail.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "sort",
+						"in": "query",
+						"description": "`newest`, `oldest`, `total_desc`, `total_asc`, `customer`, `customer_desc`.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					},
+					{
+						"name": "per_page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Paged orders",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Page_OrderDto"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": ["Orders"],
+				"summary": "POST /api/orders — create an order in one transaction.",
+				"operationId": "create_order",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/OrderInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OrderDetailDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Customer or product missing",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation / stock failure",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/orders/{id}": {
+			"get": {
+				"tags": ["Orders"],
+				"summary": "GET /api/orders/{id} — full order detail with lines.",
+				"operationId": "get_order",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Order id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OrderDetailDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Orders"],
+				"summary": "DELETE /api/orders/{id} — delete with stock return.",
+				"operationId": "delete_order",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Order id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Deleted with its lines, stock returned",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/orders/{id}/status": {
+			"post": {
+				"tags": ["Orders"],
+				"summary": "POST /api/orders/{id}/status — change only the status column.",
+				"operationId": "update_order_status",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Order id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/OrderStatusInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Status updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OrderDetailDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Invalid status",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/products": {
+			"get": {
+				"tags": ["Products"],
+				"summary": "GET /api/products — paginated catalogue with category + supplier names.",
+				"operationId": "list_products",
+				"parameters": [
+					{
+						"name": "search",
+						"in": "query",
+						"description": "Live-search text matched against name, barcode and category name.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "category_id",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					},
+					{
+						"name": "supplier_id",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					},
+					{
+						"name": "sort",
+						"in": "query",
+						"description": "`name`, `name_desc`, `price_asc`, `price_desc`, `stock_asc`, `stock_desc`.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					},
+					{
+						"name": "per_page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Paged catalogue",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Page_ProductDto"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": ["Products"],
+				"summary": "POST /api/products — create a product.",
+				"operationId": "create_product",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ProductInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProductDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Barcode already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/products/{id}": {
+			"get": {
+				"tags": ["Products"],
+				"summary": "GET /api/products/{id} — one product, joined with category and supplier.",
+				"operationId": "get_product",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Product id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProductDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Products"],
+				"summary": "DELETE /api/products/{id} — refused while order lines reference the product.",
+				"operationId": "delete_product",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Product id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Product appears on an existing order",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"tags": ["Products"],
+				"summary": "PATCH /api/products/{id} — partial update.",
+				"operationId": "patch_product",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Product id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ProductPatch"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProductDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Barcode already exists",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/ready": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "GET /api/ready — readiness probe: the process is up AND the pool answers.",
+				"operationId": "ready",
+				"responses": {
+					"200": {
+						"description": "Database reachable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Database unreachable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/reports/export-csv": {
+			"get": {
+				"tags": ["Reports"],
+				"summary": "GET /api/reports/export-csv — CSV export of search results.",
+				"description": "The response is explicitly marked as a download: without these headers a\nbrowser renders the CSV as plain text instead of handing it to a\nspreadsheet application. The UTF-8 BOM makes Excel decode Turkish\ncharacters correctly (it otherwise assumes the legacy ANSI code page).",
+				"operationId": "export_csv",
+				"parameters": [
+					{
+						"name": "search",
+						"in": "query",
+						"description": "Matched across customer, product, category, supplier and barcode fields.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "customer",
+						"in": "query",
+						"description": "Matched against first/last name of the customer (legacy field).",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "product",
+						"in": "query",
+						"description": "Matched against product name.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "status",
+						"in": "query",
+						"description": "PENDING | PAID | SHIPPED | DELIVERED | CANCELLED.",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/OrderStatus"
+						}
+					},
+					{
+						"name": "from",
+						"in": "query",
+						"description": "Only orders placed on or after this date (ISO `YYYY-MM-DD`).",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"format": "date"
+						}
+					},
+					{
+						"name": "to",
+						"in": "query",
+						"description": "Only orders placed on or before this date (inclusive, ISO `YYYY-MM-DD`).",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"format": "date"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "CSV export",
+						"content": {
+							"text/plain": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Invalid status filter",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/reports/sales-by-category": {
+			"get": {
+				"tags": ["Reports"],
+				"summary": "GET /api/reports/sales-by-category — units sold and revenue per category.",
+				"operationId": "sales_by_category",
+				"responses": {
+					"200": {
+						"description": "Revenue per category",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/CategorySalesDto"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/reports/search-orders": {
+			"get": {
+				"tags": ["Reports"],
+				"summary": "GET /api/reports/search-orders — seven-table join search.",
+				"operationId": "search_orders",
+				"parameters": [
+					{
+						"name": "search",
+						"in": "query",
+						"description": "Matched across customer, product, category, supplier and barcode fields.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "customer",
+						"in": "query",
+						"description": "Matched against first/last name of the customer (legacy field).",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "product",
+						"in": "query",
+						"description": "Matched against product name.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "status",
+						"in": "query",
+						"description": "PENDING | PAID | SHIPPED | DELIVERED | CANCELLED.",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/OrderStatus"
+						}
+					},
+					{
+						"name": "from",
+						"in": "query",
+						"description": "Only orders placed on or after this date (ISO `YYYY-MM-DD`).",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"format": "date"
+						}
+					},
+					{
+						"name": "to",
+						"in": "query",
+						"description": "Only orders placed on or before this date (inclusive, ISO `YYYY-MM-DD`).",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"format": "date"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Joined search result",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/OrderSearchRowDto"
+									}
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Invalid status filter",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/reports/top-customers": {
+			"get": {
+				"tags": ["Reports"],
+				"summary": "GET /api/reports/top-customers — the biggest spenders.",
+				"operationId": "top_customers",
+				"responses": {
+					"200": {
+						"description": "Top customers by spend",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/TopCustomerDto"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/suppliers": {
+			"get": {
+				"tags": ["Suppliers"],
+				"summary": "GET /api/suppliers — list with the number of delivered products.",
+				"operationId": "list_suppliers",
+				"parameters": [
+					{
+						"name": "search",
+						"in": "query",
+						"description": "Free text matched against name, contact person, e-mail and phone.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "sort",
+						"in": "query",
+						"description": "`name`, `name_desc`, `products_asc`, `products_desc`.",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					},
+					{
+						"name": "per_page",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"format": "int64"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Paged suppliers",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Page_SupplierDto"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": ["Suppliers"],
+				"summary": "POST /api/suppliers — create one.",
+				"operationId": "create_supplier",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SupplierInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SupplierDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Name or e-mail already used",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/suppliers/{id}": {
+			"put": {
+				"tags": ["Suppliers"],
+				"summary": "PUT /api/suppliers/{id} — full update.",
+				"operationId": "update_supplier",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Supplier id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SupplierInput"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Updated",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SupplierDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Name or e-mail already used",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation failed",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Suppliers"],
+				"summary": "DELETE /api/suppliers/{id} — 409 while products still reference it.",
+				"operationId": "delete_supplier",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"description": "Supplier id",
+						"required": true,
+						"schema": {
+							"type": "integer",
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OkMessage"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Supplier still delivers products",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"CategoryDto": {
+				"type": "object",
+				"required": ["id", "name", "description", "product_count"],
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"name": {
+						"type": "string"
+					},
+					"product_count": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Number of products in this category (COUNT over a LEFT JOIN)."
+					}
+				}
+			},
+			"CategoryInput": {
+				"type": "object",
+				"required": ["name", "description"],
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					}
+				}
+			},
+			"CategorySalesDto": {
+				"type": "object",
+				"description": "Row of `GET /api/reports/sales-by-category` — a 4-table join.",
+				"required": ["category_id", "category_name", "units_sold", "revenue_minor"],
+				"properties": {
+					"category_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"category_name": {
+						"type": "string"
+					},
+					"revenue_minor": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"units_sold": {
+						"type": "integer",
+						"format": "int64",
+						"description": "CAST(SUM(quantity) AS BIGINT) — the ORM emits SUM and the cast keeps\nthe decoded type an exact integer."
+					}
+				}
+			},
+			"CurrencyDto": {
+				"type": "object",
+				"description": "One row of the `currencies` table: the scale the client needs in order to\nrender an amount exactly.",
+				"required": ["code", "name", "symbol", "minor_unit", "is_base"],
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"is_base": {
+						"type": "boolean",
+						"description": "True for the store's bookkeeping currency."
+					},
+					"minor_unit": {
+						"type": "integer",
+						"format": "int32",
+						"description": "How many decimals the currency uses (2 for TRY → 2150 means 21.50)."
+					},
+					"name": {
+						"type": "string"
+					},
+					"symbol": {
+						"type": "string"
+					}
+				}
+			},
+			"CustomerDto": {
+				"type": "object",
+				"required": [
+					"id",
+					"first_name",
+					"last_name",
+					"email",
+					"phone",
+					"address",
+					"order_count",
+					"total_spent_minor"
+				],
+				"properties": {
+					"address": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"first_name": {
+						"type": "string"
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"last_name": {
+						"type": "string"
+					},
+					"order_count": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Number of orders this customer placed (COUNT over LEFT JOIN)."
+					},
+					"phone": {
+						"type": "string"
+					},
+					"total_spent_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Total spent excluding cancelled orders, in stored minor units\n(COALESCE(SUM(CASE ... END), 0) cast to BIGINT).\n\nNo currency conversion happens: the demo store sells in its base\ncurrency, and the dashboard/report revenue figures are the same sum\nrestricted to the base currency."
+					}
+				}
+			},
+			"CustomerInput": {
+				"type": "object",
+				"required": ["first_name", "last_name", "email", "phone", "address"],
+				"properties": {
+					"address": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"first_name": {
+						"type": "string"
+					},
+					"last_name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					}
+				}
+			},
+			"CustomerPatch": {
+				"type": "object",
+				"description": "Partial update (requirement VII).",
+				"properties": {
+					"address": {
+						"type": ["string", "null"]
+					},
+					"email": {
+						"type": ["string", "null"]
+					},
+					"first_name": {
+						"type": ["string", "null"]
+					},
+					"last_name": {
+						"type": ["string", "null"]
+					},
+					"phone": {
+						"type": ["string", "null"]
+					}
+				}
+			},
+			"CustomerQuery": {
+				"type": "object",
+				"properties": {
+					"page": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"per_page": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"search": {
+						"type": ["string", "null"]
+					},
+					"sort": {
+						"type": ["string", "null"],
+						"description": "`name`, `name_desc`, `email`, `email_desc`, `orders_desc`, `orders_asc`."
+					}
+				}
+			},
+			"DashboardDto": {
+				"type": "object",
+				"required": [
+					"categories",
+					"suppliers",
+					"products",
+					"customers",
+					"orders",
+					"total_revenue_minor",
+					"average_order_minor",
+					"low_stock_count",
+					"low_stock",
+					"recent_orders"
+				],
+				"properties": {
+					"average_order_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "`total_revenue_minor / order_count`, where the count excludes cancelled\norders as well — dividing revenue by *all* orders would understate the\naverage whenever something was cancelled."
+					},
+					"categories": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"customers": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"low_stock": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/LowStockProduct"
+						},
+						"description": "The five lowest-stocked products, so the manager can reorder."
+					},
+					"low_stock_count": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Number of products at or below the low-stock threshold. The KPI must\nuse this total, not `low_stock.len()`: the list below is capped at five\nrows for the dashboard and would otherwise report \"5\" forever."
+					},
+					"orders": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"products": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"recent_orders": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/OrderDto"
+						},
+						"description": "The 5 most recent orders with customer names (JOIN)."
+					},
+					"suppliers": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total_revenue_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Revenue from non-cancelled orders, in minor units of the base currency."
+					}
+				}
+			},
+			"LowStockProduct": {
+				"type": "object",
+				"required": ["id", "name", "stock", "category_name"],
+				"properties": {
+					"category_name": {
+						"type": "string"
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"name": {
+						"type": "string"
+					},
+					"stock": {
+						"type": "integer",
+						"format": "int32"
+					}
+				}
+			},
+			"OkMessage": {
+				"type": "object",
+				"description": "Generic success message for deletions and status changes.",
+				"required": ["ok", "message"],
+				"properties": {
+					"message": {
+						"type": "string"
+					},
+					"ok": {
+						"type": "boolean"
+					}
+				}
+			},
+			"OrderDetailDto": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/OrderDto"
+					},
+					{
+						"type": "object",
+						"required": ["items"],
+						"properties": {
+							"items": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/OrderItemDto"
+								}
+							}
+						}
+					}
+				],
+				"description": "Full order detail: header + lines (a 5-table join chain)."
+			},
+			"OrderDto": {
+				"type": "object",
+				"description": "Order row joined with its customer (search across multiple tables).\nThe status is the **strongly typed** `OrderStatus` enum, decoded straight\nfrom the database — a typo like \"PAID \" can never reach the UI.",
+				"required": [
+					"id",
+					"customer_id",
+					"order_date",
+					"status",
+					"total_amount_minor",
+					"currency",
+					"minor_unit",
+					"customer_first_name",
+					"customer_last_name",
+					"customer_email",
+					"item_count"
+				],
+				"properties": {
+					"currency": {
+						"type": "string"
+					},
+					"customer_email": {
+						"type": "string"
+					},
+					"customer_first_name": {
+						"type": "string",
+						"description": "From the JOIN with `customers`."
+					},
+					"customer_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"customer_last_name": {
+						"type": "string"
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"item_count": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Number of lines in this order (COUNT over LEFT JOIN)."
+					},
+					"minor_unit": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"order_date": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"status": {
+						"$ref": "#/components/schemas/OrderStatus"
+					},
+					"total_amount_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Order total in minor units (kuruş) — exact integer."
+					}
+				}
+			},
+			"OrderInput": {
+				"type": "object",
+				"description": "Create-order payload. The API turns this into ONE database transaction:\ninsert the order header, insert every line, decrement product stock and\ncompute the total — all-or-nothing.",
+				"required": ["customer_id", "items"],
+				"properties": {
+					"customer_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/OrderItemInput"
+						}
+					}
+				}
+			},
+			"OrderItemDto": {
+				"type": "object",
+				"description": "One line of `GET /api/orders/{id}` — joined with product info too.",
+				"required": [
+					"id",
+					"order_id",
+					"product_id",
+					"quantity",
+					"unit_price_minor",
+					"currency",
+					"minor_unit",
+					"line_total_minor",
+					"product_name",
+					"product_barcode"
+				],
+				"properties": {
+					"currency": {
+						"type": "string"
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"line_total_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Line total = quantity * unit_price_minor (computed by the database)."
+					},
+					"minor_unit": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"order_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"product_barcode": {
+						"type": "string"
+					},
+					"product_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"product_name": {
+						"type": "string",
+						"description": "From the JOIN with `products`."
+					},
+					"quantity": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"unit_price_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Unit price in minor units."
+					}
+				}
+			},
+			"OrderItemInput": {
+				"type": "object",
+				"description": "One line of an order — what the client sends when creating an order.",
+				"required": ["product_id", "quantity"],
+				"properties": {
+					"product_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"quantity": {
+						"type": "integer",
+						"format": "int32"
+					}
+				}
+			},
+			"OrderQuery": {
+				"type": "object",
+				"properties": {
+					"customer_id": {
+						"type": ["integer", "null"],
+						"format": "int32"
+					},
+					"page": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"per_page": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"search": {
+						"type": ["string", "null"],
+						"description": "Free text matched against customer names and e-mail."
+					},
+					"sort": {
+						"type": ["string", "null"],
+						"description": "`newest`, `oldest`, `total_desc`, `total_asc`, `customer`, `customer_desc`."
+					},
+					"status": {
+						"$ref": "#/components/schemas/OrderStatus",
+						"description": "PENDING | PAID | SHIPPED | DELIVERED | CANCELLED."
+					}
+				}
+			},
+			"OrderSearchQuery": {
+				"type": "object",
+				"properties": {
+					"customer": {
+						"type": ["string", "null"],
+						"description": "Matched against first/last name of the customer (legacy field)."
+					},
+					"from": {
+						"type": "string",
+						"description": "Only orders placed on or after this date (ISO `YYYY-MM-DD`)."
+					},
+					"product": {
+						"type": ["string", "null"],
+						"description": "Matched against product name."
+					},
+					"search": {
+						"type": ["string", "null"],
+						"description": "Matched across customer, product, category, supplier and barcode fields."
+					},
+					"status": {
+						"$ref": "#/components/schemas/OrderStatus",
+						"description": "PENDING | PAID | SHIPPED | DELIVERED | CANCELLED."
+					},
+					"to": {
+						"type": "string",
+						"description": "Only orders placed on or before this date (inclusive, ISO `YYYY-MM-DD`)."
+					}
+				}
+			},
+			"OrderSearchRowDto": {
+				"type": "object",
+				"description": "Row of the cross-table search: order lines filtered by customer name\nAND/OR product name — demonstrates searching multiple tables with JOINs\n(the requirement VI headline query). Seven tables joined, zero SQL strings.",
+				"required": [
+					"order_id",
+					"order_date",
+					"status",
+					"customer_id",
+					"customer_first_name",
+					"customer_last_name",
+					"customer_email",
+					"product_id",
+					"product_name",
+					"product_category",
+					"product_supplier",
+					"quantity",
+					"unit_price_minor",
+					"currency",
+					"minor_unit",
+					"line_total_minor"
+				],
+				"properties": {
+					"currency": {
+						"type": "string",
+						"description": "ISO-4217 code of the amount, so the client never guesses the currency."
+					},
+					"customer_email": {
+						"type": "string"
+					},
+					"customer_first_name": {
+						"type": "string"
+					},
+					"customer_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"customer_last_name": {
+						"type": "string"
+					},
+					"line_total_minor": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"minor_unit": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"order_date": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"order_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"product_category": {
+						"type": "string"
+					},
+					"product_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"product_name": {
+						"type": "string"
+					},
+					"product_supplier": {
+						"type": "string"
+					},
+					"quantity": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"status": {
+						"$ref": "#/components/schemas/OrderStatus"
+					},
+					"unit_price_minor": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			},
+			"OrderStatus": {
+				"type": "string",
+				"description": "The five states an order can be in. Stored as the plain strings below in\nthe database via SeaORM's `ActiveEnum` mechanism.",
+				"enum": ["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"]
+			},
+			"OrderStatusInput": {
+				"type": "object",
+				"required": ["status"],
+				"properties": {
+					"status": {
+						"$ref": "#/components/schemas/OrderStatus"
+					}
+				}
+			},
+			"Page_CategoryDto": {
+				"type": "object",
+				"description": "Standard pagination envelope for list endpoints.",
+				"required": ["items", "total", "page", "per_page"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": ["id", "name", "description", "product_count"],
+							"properties": {
+								"description": {
+									"type": "string"
+								},
+								"id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"name": {
+									"type": "string"
+								},
+								"product_count": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Number of products in this category (COUNT over a LEFT JOIN)."
+								}
+							}
+						}
+					},
+					"page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"per_page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			},
+			"Page_CustomerDto": {
+				"type": "object",
+				"description": "Standard pagination envelope for list endpoints.",
+				"required": ["items", "total", "page", "per_page"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"id",
+								"first_name",
+								"last_name",
+								"email",
+								"phone",
+								"address",
+								"order_count",
+								"total_spent_minor"
+							],
+							"properties": {
+								"address": {
+									"type": "string"
+								},
+								"email": {
+									"type": "string"
+								},
+								"first_name": {
+									"type": "string"
+								},
+								"id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"last_name": {
+									"type": "string"
+								},
+								"order_count": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Number of orders this customer placed (COUNT over LEFT JOIN)."
+								},
+								"phone": {
+									"type": "string"
+								},
+								"total_spent_minor": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Total spent excluding cancelled orders, in stored minor units\n(COALESCE(SUM(CASE ... END), 0) cast to BIGINT).\n\nNo currency conversion happens: the demo store sells in its base\ncurrency, and the dashboard/report revenue figures are the same sum\nrestricted to the base currency."
+								}
+							}
+						}
+					},
+					"page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"per_page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			},
+			"Page_OrderDto": {
+				"type": "object",
+				"description": "Standard pagination envelope for list endpoints.",
+				"required": ["items", "total", "page", "per_page"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"description": "Order row joined with its customer (search across multiple tables).\nThe status is the **strongly typed** `OrderStatus` enum, decoded straight\nfrom the database — a typo like \"PAID \" can never reach the UI.",
+							"required": [
+								"id",
+								"customer_id",
+								"order_date",
+								"status",
+								"total_amount_minor",
+								"currency",
+								"minor_unit",
+								"customer_first_name",
+								"customer_last_name",
+								"customer_email",
+								"item_count"
+							],
+							"properties": {
+								"currency": {
+									"type": "string"
+								},
+								"customer_email": {
+									"type": "string"
+								},
+								"customer_first_name": {
+									"type": "string",
+									"description": "From the JOIN with `customers`."
+								},
+								"customer_id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"customer_last_name": {
+									"type": "string"
+								},
+								"id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"item_count": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Number of lines in this order (COUNT over LEFT JOIN)."
+								},
+								"minor_unit": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"order_date": {
+									"type": "string",
+									"format": "date-time"
+								},
+								"status": {
+									"$ref": "#/components/schemas/OrderStatus"
+								},
+								"total_amount_minor": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Order total in minor units (kuruş) — exact integer."
+								}
+							}
+						}
+					},
+					"page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"per_page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			},
+			"Page_ProductDto": {
+				"type": "object",
+				"description": "Standard pagination envelope for list endpoints.",
+				"required": ["items", "total", "page", "per_page"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"description": "A product row enriched with its category & supplier names.",
+							"required": [
+								"id",
+								"name",
+								"barcode",
+								"price_minor",
+								"currency",
+								"minor_unit",
+								"stock",
+								"category_id",
+								"supplier_id",
+								"category_name",
+								"supplier_name"
+							],
+							"properties": {
+								"barcode": {
+									"type": "string"
+								},
+								"category_id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"category_name": {
+									"type": "string",
+									"description": "From the JOIN with `categories`."
+								},
+								"currency": {
+									"type": "string",
+									"description": "ISO-4217 code of the price."
+								},
+								"id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"minor_unit": {
+									"type": "integer",
+									"format": "int32",
+									"description": "Decimal scale of `currency`, read from the JOIN with `currencies`."
+								},
+								"name": {
+									"type": "string"
+								},
+								"price_minor": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Price in minor units — exact integer money, never a float."
+								},
+								"stock": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"supplier_id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"supplier_name": {
+									"type": "string",
+									"description": "From the JOIN with `suppliers`."
+								}
+							}
+						}
+					},
+					"page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"per_page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			},
+			"Page_SupplierDto": {
+				"type": "object",
+				"description": "Standard pagination envelope for list endpoints.",
+				"required": ["items", "total", "page", "per_page"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"id",
+								"name",
+								"contact_person",
+								"phone",
+								"email",
+								"address",
+								"product_count"
+							],
+							"properties": {
+								"address": {
+									"type": "string"
+								},
+								"contact_person": {
+									"type": "string"
+								},
+								"email": {
+									"type": "string"
+								},
+								"id": {
+									"type": "integer",
+									"format": "int32"
+								},
+								"name": {
+									"type": "string"
+								},
+								"phone": {
+									"type": "string"
+								},
+								"product_count": {
+									"type": "integer",
+									"format": "int64",
+									"description": "Number of products delivered by this supplier (COUNT over LEFT JOIN)."
+								}
+							}
+						}
+					},
+					"page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"per_page": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			},
+			"ProblemDetails": {
+				"type": "object",
+				"description": "The RFC 9457 problem document.",
+				"required": ["type", "title", "status", "detail"],
+				"properties": {
+					"detail": {
+						"type": "string",
+						"description": "Explanation of this specific occurrence."
+					},
+					"field": {
+						"type": ["string", "null"],
+						"description": "Extension member: which form field caused a validation problem."
+					},
+					"instance": {
+						"type": ["string", "null"],
+						"description": "Request path that produced the problem (RFC 9457 `instance`)."
+					},
+					"status": {
+						"type": "integer",
+						"format": "int32",
+						"description": "The HTTP status code.",
+						"minimum": 0
+					},
+					"title": {
+						"type": "string",
+						"description": "Canonical HTTP status phrase, e.g. \"Unprocessable Entity\"."
+					},
+					"type": {
+						"type": "string",
+						"description": "URI identifying the problem class, e.g. `.../problems/validation`."
+					}
+				}
+			},
+			"ProductDto": {
+				"type": "object",
+				"description": "A product row enriched with its category & supplier names.",
+				"required": [
+					"id",
+					"name",
+					"barcode",
+					"price_minor",
+					"currency",
+					"minor_unit",
+					"stock",
+					"category_id",
+					"supplier_id",
+					"category_name",
+					"supplier_name"
+				],
+				"properties": {
+					"barcode": {
+						"type": "string"
+					},
+					"category_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"category_name": {
+						"type": "string",
+						"description": "From the JOIN with `categories`."
+					},
+					"currency": {
+						"type": "string",
+						"description": "ISO-4217 code of the price."
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"minor_unit": {
+						"type": "integer",
+						"format": "int32",
+						"description": "Decimal scale of `currency`, read from the JOIN with `currencies`."
+					},
+					"name": {
+						"type": "string"
+					},
+					"price_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Price in minor units — exact integer money, never a float."
+					},
+					"stock": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"supplier_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"supplier_name": {
+						"type": "string",
+						"description": "From the JOIN with `suppliers`."
+					}
+				}
+			},
+			"ProductInput": {
+				"type": "object",
+				"required": [
+					"name",
+					"barcode",
+					"price_minor",
+					"currency",
+					"stock",
+					"category_id",
+					"supplier_id"
+				],
+				"properties": {
+					"barcode": {
+						"type": "string"
+					},
+					"category_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"currency": {
+						"type": "string",
+						"description": "ISO-4217 code; must exist in the `currencies` table."
+					},
+					"name": {
+						"type": "string"
+					},
+					"price_minor": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Integer minor units (2150 = 21.50 TRY) — JSON numbers are exact here."
+					},
+					"stock": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"supplier_id": {
+						"type": "integer",
+						"format": "int32"
+					}
+				}
+			},
+			"ProductPatch": {
+				"type": "object",
+				"description": "Partial update: every field is optional — only supplied fields change,\nwhich is exactly assignment requirement VII (\"update without affecting\nthe other data\").",
+				"properties": {
+					"barcode": {
+						"type": ["string", "null"]
+					},
+					"category_id": {
+						"type": ["integer", "null"],
+						"format": "int32"
+					},
+					"currency": {
+						"type": ["string", "null"]
+					},
+					"name": {
+						"type": ["string", "null"]
+					},
+					"price_minor": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"stock": {
+						"type": ["integer", "null"],
+						"format": "int32"
+					},
+					"supplier_id": {
+						"type": ["integer", "null"],
+						"format": "int32"
+					}
+				}
+			},
+			"ProductQuery": {
+				"type": "object",
+				"description": "Query parameters for `GET /api/products`.",
+				"properties": {
+					"category_id": {
+						"type": ["integer", "null"],
+						"format": "int32"
+					},
+					"page": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"per_page": {
+						"type": ["integer", "null"],
+						"format": "int64"
+					},
+					"search": {
+						"type": ["string", "null"],
+						"description": "Live-search text matched against name, barcode and category name."
+					},
+					"sort": {
+						"type": ["string", "null"],
+						"description": "`name`, `name_desc`, `price_asc`, `price_desc`, `stock_asc`, `stock_desc`."
+					},
+					"supplier_id": {
+						"type": ["integer", "null"],
+						"format": "int32"
+					}
+				}
+			},
+			"SupplierDto": {
+				"type": "object",
+				"required": ["id", "name", "contact_person", "phone", "email", "address", "product_count"],
+				"properties": {
+					"address": {
+						"type": "string"
+					},
+					"contact_person": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"product_count": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Number of products delivered by this supplier (COUNT over LEFT JOIN)."
+					}
+				}
+			},
+			"SupplierInput": {
+				"type": "object",
+				"required": ["name", "contact_person", "phone", "email", "address"],
+				"properties": {
+					"address": {
+						"type": "string"
+					},
+					"contact_person": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					}
+				}
+			},
+			"TopCustomerDto": {
+				"type": "object",
+				"description": "Row of `GET /api/reports/top-customers`.",
+				"required": ["customer_id", "first_name", "last_name", "order_count", "total_spent_minor"],
+				"properties": {
+					"customer_id": {
+						"type": "integer",
+						"format": "int32"
+					},
+					"first_name": {
+						"type": "string"
+					},
+					"last_name": {
+						"type": "string"
+					},
+					"order_count": {
+						"type": "integer",
+						"format": "int64"
+					},
+					"total_spent_minor": {
+						"type": "integer",
+						"format": "int64"
+					}
+				}
+			}
+		}
+	},
+	"tags": [
+		{
+			"name": "Currencies",
+			"description": "ISO-4217 currencies and their minor-unit scale"
+		},
+		{
+			"name": "Categories",
+			"description": "Product families (Dairy, Electronics, ...)"
+		},
+		{
+			"name": "Suppliers",
+			"description": "Companies delivering goods to the store"
+		},
+		{
+			"name": "Products",
+			"description": "Items on sale with stock and pricing"
+		},
+		{
+			"name": "Customers",
+			"description": "Registered shoppers"
+		},
+		{
+			"name": "Orders",
+			"description": "Purchases: header + lines, transactional creation"
+		},
+		{
+			"name": "Dashboard",
+			"description": "Aggregated KPIs for the landing page"
+		},
+		{
+			"name": "Reports",
+			"description": "Multi-table JOIN reports and search"
+		}
+	]
+}

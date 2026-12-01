@@ -1,0 +1,79 @@
+# ============================================================================
+# TechMart Retail Information System — Backend Workspace
+# ----------------------------------------------------------------------------
+# This Cargo workspace groups the three logical layers of the backend:
+#
+#   1. `entity`    — Code-first SeaORM entities that mirror the database
+#                    schema. The database structure is *generated from Rust
+#                    code*, which is the definition of "code-first design".
+#   2. `migration` — SeaORM migrations that CREATE the database, CREATE the
+#                    tables (with every constraint) and INSERT seed data.
+#   3. `server`    — The Axum REST API that the Svelte front-end consumes.
+#                    It exposes OpenAPI 3.1 documentation generated with
+#                    utoipa, rendered by Swagger UI (/docs), ReDoc (/redoc)
+#                    and Scalar (/scalar), plus /api/openapi.json.
+#
+# Run everything with:  `cargo run --release --bin dbm-server`
+# ============================================================================
+
+[workspace]
+resolver = "2"
+members = ["crates/entity", "crates/migration", "crates/server"]
+
+# Shared dependency versions so every crate stays in lock-step.
+[workspace.dependencies]
+# --- SeaORM: the ORM used for the code-first design ------------------------
+sea-orm = { version = "2.0.4", features = [
+    "sqlx-postgres",
+    "runtime-tokio-rustls",
+    "with-chrono",
+    "with-rust_decimal",
+    "with-json",
+    "macros",
+] }
+sea-orm-migration = { version = "2.0.4", default-features = false, features = [
+    "sqlx-postgres",
+    "runtime-tokio-rustls",
+] }
+
+# --- Web framework & middleware -------------------------------------------
+axum = "0.8.9"
+tokio = { version = "1.54.1", features = ["full"] }
+tower = "0.5.3"
+tower-http = { version = "0.7.1", features = [
+    "cors",
+    "trace",
+    "compression-gzip",
+    "timeout",
+] }
+
+# --- OpenAPI generation ----------------------------------------------------
+utoipa = { version = "6.0.0", features = ["axum_extras", "decimal", "chrono"] }
+utoipa-swagger-ui = { version = "10.0.2", features = ["axum"] }
+utoipa-redoc = { version = "7.0.0", features = ["axum"] }
+utoipa-scalar = { version = "0.4.0", features = ["axum"] }
+
+# --- Serialization ---------------------------------------------------------
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+
+# --- Misc utilities --------------------------------------------------------
+chrono = { version = "0.4.45", features = ["serde"] }
+rust_decimal = { version = "1.43.0", features = ["serde", "macros"] }
+regex = "1.13.1"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+dotenvy = "0.15.7"
+async-trait = "0.1.83"
+
+# --- Testing --------------------------------------------------------------
+proptest = "1.5"
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[profile.release]
+opt-level = 2
+
+[profile.dev]
+# Faster iteration for the student while developing.
+opt-level = 0
+debug = 1
