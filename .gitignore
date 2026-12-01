@@ -1,0 +1,90 @@
+# ---------------------------------------------------------------------------
+# TechMart — files that must never be committed
+# ---------------------------------------------------------------------------
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Operating system and editor noise
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Rust / Cargo
+target/
+**/target/
+*.profraw
+*.profdata
+backend/target/
+
+# Deno, npm and SvelteKit build output
+node_modules/
+**/node_modules/
+.svelte-kit/
+frontend/.svelte-kit/
+build/
+frontend/build/
+.vite/
+coverage/
+*.tsbuildinfo
+deno.lock.bak
+
+# Generated runtime and test artefacts
+dist/
+test-results/
+playwright-report/
+blob-report/
+frontend/test-results/
+frontend/playwright-report/
+*.webm
+
+# Logs and crash dumps
+*.log
+npm-debug.log*
+yarn-error.log*
+logs/
+
+# SQLite scratch databases used by local experiments
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/data/
+/backend/data/
+
+# Local experiment / mutation-testing artefacts (never commit)
+backend/.cargo/*
+!backend/.cargo/mutants.toml
+backend/mutants.out/
+backend/mutants.out.old/
+public/
+
+# Frontend build staged into the self-contained binary. The tracked .gitkeep
+# keeps the embed directory present for source-only cargo builds.
+/backend/crates/server/assets/web/*
+!/backend/crates/server/assets/web/.gitkeep
+
+# Generated report previews (the final REPORT.pdf is committed as a deliverable)
+/docs/report/report.html
+/docs/report/.preview/
+/docs/diagrams/.preview/
+
+# Local cross-compilation toolchains downloaded by scripts/build-release-local.sh
+.toolchains/

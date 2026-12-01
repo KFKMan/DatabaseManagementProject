@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TechMart API · ReDoc</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .tm-docs-nav {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 9999;
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9999px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+        font: 600 12px/1 system-ui, sans-serif;
+      }
+      .tm-docs-nav a {
+        padding: 7px 11px;
+        border-radius: 9999px;
+        color: #475569;
+        text-decoration: none;
+      }
+      .tm-docs-nav a:hover {
+        background: #f1f5f9;
+      }
+      .tm-docs-nav a[aria-current='page'] {
+        background: #047857;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="redoc-container"></div>
+    <nav class="tm-docs-nav" aria-label="API documentation style">
+      <a href="/docs">Swagger UI</a>
+      <a href="/redoc" aria-current="page">ReDoc</a>
+      <a href="/scalar">Scalar</a>
+    </nav>
+    <script src="/api/docs/redoc-2.5.0.js"></script>
+    <script>
+      Redoc.init($spec, $config, document.getElementById('redoc-container'));
+    </script>
+  </body>
+</html>

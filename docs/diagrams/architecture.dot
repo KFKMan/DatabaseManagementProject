@@ -1,0 +1,49 @@
+// System architecture (source for docs/diagrams/architecture.svg).
+// Regenerate with: deno task report:diagrams  (requires Graphviz `dot`).
+digraph architecture {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad=0.2,
+    nodesep=0.45,
+    ranksep=0.4,
+    fontname="Noto Sans"
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fontname="Noto Sans",
+    fontsize=10,
+    color="#94a3b8",
+    fillcolor="#f8fafc",
+    penwidth=1.1,
+    margin="0.16,0.10"
+  ];
+  edge [
+    color="#64748b",
+    fontname="Noto Sans",
+    fontsize=8,
+    fontcolor="#475569",
+    penwidth=1.1,
+    arrowsize=0.7
+  ];
+
+  browser [label=<<B>Browser</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">SvelteKit 3 · TypeScript · Tailwind CSS 4</FONT>>];
+  gateway [label=<<B>nginx gateway</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">:8080 · static UI + reverse proxy</FONT>>, fillcolor="#e0f2fe", color="#0284c7"];
+  frontend [label=<<B>Frontend container</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">adapter-node output · Deno 2 · :3000</FONT>>];
+  api [label=<<B>Axum REST API</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Rust · SeaORM · OpenAPI 3.1 · :8080</FONT>>, fillcolor="#fef3c7", color="#d97706"];
+  db [shape=cylinder, label=<<B>PostgreSQL 16</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">7 tables · constraints · seed data</FONT>>, fillcolor="#dcfce7", color="#16a34a"];
+  docs [label=<<B>API documentation</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Swagger UI · ReDoc · Scalar</FONT>>, fillcolor="#f1f5f9"];
+  migrations [label=<<B>SeaORM migrations</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">schema + seed on startup</FONT>>, fillcolor="#f1f5f9"];
+
+  browser -> gateway [label=" HTTP "];
+  gateway -> frontend [label=" / "];
+  gateway -> api [label=" /api · /docs "];
+  frontend -> api [label=" typed JSON "];
+  api -> db [label=" SQL via SeaORM "];
+  api -> docs [label=" serves offline assets ", style=dashed];
+  migrations -> db [label=" CREATE / INSERT ", style=dashed];
+
+  { rank=same; frontend; docs; }
+  { rank=same; api; migrations; }
+}

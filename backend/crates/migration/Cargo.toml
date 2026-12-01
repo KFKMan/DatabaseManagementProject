@@ -1,0 +1,33 @@
+# ============================================================================
+# `migration` crate — Code-first DDL + seed data
+# ----------------------------------------------------------------------------
+# Even though this crate *is* the code-first database design, it depends on
+# `entity` only for nothing — it re-creates the same tables with sea-query so
+# that every database-level constraint (NOT NULL, UNIQUE, CHECK, FK) is
+# explicit and reviewable. `cargo run --bin dbm-migrate` (re)creates the DB.
+# ============================================================================
+
+[package]
+name = "migration"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "migration"
+
+[[bin]]
+name = "dbm-migrate"
+path = "src/main.rs"
+
+[dependencies]
+entity = { path = "../entity" }
+sea-orm = { workspace = true }
+sea-orm-migration = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+dotenvy = { workspace = true }
+chrono = { workspace = true }
+rust_decimal = { workspace = true }
+async-trait = "0.1"

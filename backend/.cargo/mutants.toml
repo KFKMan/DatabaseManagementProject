@@ -1,0 +1,18 @@
+# cargo-mutants configuration.
+# Read automatically when `cargo mutants` runs from the backend workspace.
+test_tool = "cargo"
+all_features = true
+minimum_test_timeout = 10
+timeout_multiplier = 2.0
+
+# Test helpers and benchmarks are not production behaviour. Mutating them would
+# only change test inputs, so keep the report focused on the server code.
+# The process bootstrap and the migration crate are excluded for the same reason
+# they are excluded from coverage: they are exercised by packaging/smoke tests,
+# not by the unit and API suites cargo-mutants runs for every mutant.
+exclude_globs = [
+    "crates/*/tests/**",
+    "crates/*/benches/**",
+    "crates/migration/**",
+    "crates/server/src/main.rs",
+]

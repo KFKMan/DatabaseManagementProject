@@ -1,0 +1,160 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify before publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: Backend formatting and lints
+        working-directory: backend
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Backend tests
+        working-directory: backend
+        run: cargo test --workspace
+
+      - name: Frontend dependencies
+        working-directory: frontend
+        run: deno install --frozen
+
+      - name: Frontend checks and unit tests
+        working-directory: frontend
+        run: |
+          deno task check
+          deno task lint
+          deno task test:unit
+
+  build:
+    name: ${{ matrix.asset }}
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: techmart-linux-x86_64
+            rustflags: ''
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            asset: techmart-macos-x86_64
+            rustflags: ''
+          - os: macos-15
+            target: aarch64-apple-darwin
+            asset: techmart-macos-aarch64
+            rustflags: ''
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: techmart-windows-x86_64
+            # Static CRT: the .exe has no separate Visual C++ runtime DLL.
+            rustflags: '-C target-feature=+crt-static'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: Install musl toolchain
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y musl-tools
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: deno install --frozen
+
+      - name: Build self-contained binary
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
+          # Unused by the macOS/Windows jobs, read only by the musl target.
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+        run: deno run -A scripts/build-standalone.ts --target ${{ matrix.target }}
+
+      - name: Ad-hoc sign macOS binary
+        if: startsWith(matrix.os, 'macos')
+        run: codesign --force --sign - backend/target/${{ matrix.target }}/release/dbm-server
+
+      - name: Package archive and checksum
+        run: >-
+          deno run -A scripts/package-release.ts
+          --target ${{ matrix.target }}
+          --version ${{ github.ref_name }}
+          --out dist
+
+      - name: Verify archive and checksum exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh dist
+          test -n "$(find dist -maxdepth 1 \( -name '*.tar.gz' -o -name '*.zip' \) -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.sha256' -print -quit)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create release and attach every platform archive
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: false

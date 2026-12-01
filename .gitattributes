@@ -1,0 +1,11 @@
+# The Compose stack runs Linux containers, and nginx/Rust/Deno read these files
+# inside them. A Windows checkout with core.autocrlf=true would otherwise turn
+# them into CRLF and break `nginx.conf` parsing, so normalise text to LF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
