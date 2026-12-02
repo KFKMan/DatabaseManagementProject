@@ -97,7 +97,7 @@ fn javascript(bytes: &'static [u8]) -> Response {
 #[derive(OpenApi)]
 #[openapi(
     info(title = "TechMart Retail Information System API",
-         version = "1.0.0",
+         version = "1.1.0",
          description = "REST API for the Database Management course project.\n\n\
                         A store information system backed by SQLite or PostgreSQL: categories, \
                         suppliers, products, customers, orders and order items. \

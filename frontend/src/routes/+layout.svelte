@@ -245,10 +245,10 @@
 						{#each THEME_MODES as option (option.code)}
 							<button
 								type="button"
-								class="grid size-7 place-items-center rounded-lg transition duration-150 {theme.mode ===
+								class="segment-btn grid size-7 place-items-center rounded-lg transition duration-150 {theme.mode ===
 								option.code
 									? 'bg-white text-brand-700 shadow-sm'
-									: 'text-slate-500 hover:text-slate-800'}"
+									: 'text-slate-600 hover:text-slate-800'}"
 								aria-pressed={theme.mode === option.code}
 								title={i18n.t(option.labelKey as Parameters<typeof i18n.t>[0])}
 								onclick={() => theme.setMode(option.code as ThemeMode)}
@@ -265,10 +265,10 @@
 						{#each LOCALES as locale (locale.code)}
 							<button
 								type="button"
-								class="rounded-lg px-2.5 py-1 text-[11px] font-bold transition duration-150 {i18n.locale ===
+								class="segment-btn rounded-lg px-2.5 py-1 text-[11px] font-bold transition duration-150 {i18n.locale ===
 								locale.code
 									? 'bg-white text-brand-700 shadow-sm'
-									: 'text-slate-500 hover:text-slate-800'}"
+									: 'text-slate-600 hover:text-slate-800'}"
 								aria-pressed={i18n.locale === locale.code}
 								title={locale.label}
 								onclick={() => i18n.setLocale(locale.code)}
@@ -299,7 +299,7 @@
 					{i18n.t('consent.settings')}
 				</button>
 				{#if version}
-					<span class="ml-auto text-xs text-slate-400 tabular-nums" title="TechMart {version}">
+					<span class="ml-auto text-xs text-slate-500 tabular-nums" title="TechMart {version}">
 						v{version}
 					</span>
 				{/if}

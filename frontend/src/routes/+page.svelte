@@ -110,7 +110,7 @@
 						{formatMoney(data.total_revenue_minor, currency.meta(), i18n.locale)}
 					</p>
 					<p class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
-						{i18n.t('dashboard.revenueHint')}
+						{i18n.t('dashboard.revenueHint', { currency: currency.base.code })}
 					</p>
 
 					<div class="mt-6 flex flex-wrap items-center gap-2">
@@ -298,7 +298,7 @@
 							<span>{i18n.t('dashboard.addProduct')}</span>
 							<Icon
 								name="chevronRight"
-								class="ml-auto size-3.5 text-slate-300 transition duration-200 group-hover:translate-x-0.5"
+								class="ml-auto size-3.5 text-slate-400 transition duration-200 group-hover:translate-x-0.5"
 							/>
 						</a>
 						<a href={resolve('/customers?new=1')} class="quick-action group">
@@ -306,7 +306,7 @@
 							<span>{i18n.t('dashboard.newCustomer')}</span>
 							<Icon
 								name="chevronRight"
-								class="ml-auto size-3.5 text-slate-300 transition duration-200 group-hover:translate-x-0.5"
+								class="ml-auto size-3.5 text-slate-400 transition duration-200 group-hover:translate-x-0.5"
 							/>
 						</a>
 						<a href={resolve('/orders?new=1')} class="quick-action group">
@@ -314,7 +314,7 @@
 							<span>{i18n.t('dashboard.newOrder')}</span>
 							<Icon
 								name="chevronRight"
-								class="ml-auto size-3.5 text-slate-300 transition duration-200 group-hover:translate-x-0.5"
+								class="ml-auto size-3.5 text-slate-400 transition duration-200 group-hover:translate-x-0.5"
 							/>
 						</a>
 						<a href={resolve('/reports')} class="quick-action group">
@@ -322,7 +322,7 @@
 							<span>{i18n.t('dashboard.openReports')}</span>
 							<Icon
 								name="chevronRight"
-								class="ml-auto size-3.5 text-slate-300 transition duration-200 group-hover:translate-x-0.5"
+								class="ml-auto size-3.5 text-slate-400 transition duration-200 group-hover:translate-x-0.5"
 							/>
 						</a>
 					</div>
@@ -338,11 +338,11 @@
 		align-items: center;
 		gap: 0.5rem;
 		border-radius: 0.75rem;
-		border: 1px solid rgb(226 232 240);
+		border: 1px solid var(--color-slate-200);
 		padding: 0.625rem 0.75rem;
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: rgb(51 65 85);
+		color: var(--color-slate-700);
 		transition:
 			background-color 0.15s,
 			border-color 0.15s,
@@ -350,8 +350,8 @@
 	}
 
 	.quick-action:hover {
-		background-color: rgb(248 250 252);
-		border-color: rgb(203 213 225);
+		background-color: var(--color-slate-50);
+		border-color: var(--color-slate-300);
 		transform: translateY(-1px);
 	}
 </style>

@@ -7,34 +7,34 @@ digraph architecture {
     pad=0.2,
     nodesep=0.45,
     ranksep=0.4,
-    fontname="Noto Sans"
+    fontname="Times New Roman"
   ];
   node [
     shape=box,
     style="rounded,filled",
-    fontname="Noto Sans",
-    fontsize=10,
-    color="#94a3b8",
+    fontname="Times New Roman",
+    fontsize=11,
+    color="#666666",
     fillcolor="#f8fafc",
-    penwidth=1.1,
+    penwidth=1.0,
     margin="0.16,0.10"
   ];
   edge [
-    color="#64748b",
-    fontname="Noto Sans",
-    fontsize=8,
-    fontcolor="#475569",
+    color="#333333",
+    fontname="Times New Roman",
+    fontsize=9,
+    fontcolor="#333333",
     penwidth=1.1,
     arrowsize=0.7
   ];
 
-  browser [label=<<B>Browser</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">SvelteKit 3 · TypeScript · Tailwind CSS 4</FONT>>];
-  gateway [label=<<B>nginx gateway</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">:8080 · static UI + reverse proxy</FONT>>, fillcolor="#e0f2fe", color="#0284c7"];
-  frontend [label=<<B>Frontend container</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">adapter-node output · Deno 2 · :3000</FONT>>];
-  api [label=<<B>Axum REST API</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Rust · SeaORM · OpenAPI 3.1 · :8080</FONT>>, fillcolor="#fef3c7", color="#d97706"];
-  db [shape=cylinder, label=<<B>PostgreSQL 16</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">7 tables · constraints · seed data</FONT>>, fillcolor="#dcfce7", color="#16a34a"];
-  docs [label=<<B>API documentation</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Swagger UI · ReDoc · Scalar</FONT>>, fillcolor="#f1f5f9"];
-  migrations [label=<<B>SeaORM migrations</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">schema + seed on startup</FONT>>, fillcolor="#f1f5f9"];
+  browser [label=<<B>Browser</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">SvelteKit 3 · TypeScript · Tailwind CSS 4</FONT>>];
+  gateway [label=<<B>nginx gateway</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">:8080 · static UI + reverse proxy</FONT>>, fillcolor="#e0f2fe", color="#0284c7"];
+  frontend [label=<<B>Frontend container</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">adapter-node output · Deno 2 · :3000</FONT>>];
+  api [label=<<B>Axum REST API</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">Rust · SeaORM · OpenAPI 3.1 · :8080</FONT>>, fillcolor="#fef3c7", color="#d97706"];
+  db [shape=cylinder, label=<<B>PostgreSQL 16</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">7 tables · constraints · seed data</FONT>>, fillcolor="#dcfce7", color="#16a34a"];
+  docs [label=<<B>API documentation</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">Swagger UI · ReDoc · Scalar</FONT>>, fillcolor="#f1f5f9"];
+  migrations [label=<<B>SeaORM migrations</B><BR/><FONT POINT-SIZE="9" COLOR="#333333">schema + seed on startup</FONT>>, fillcolor="#f1f5f9"];
 
   browser -> gateway [label=" HTTP "];
   gateway -> frontend [label=" / "];

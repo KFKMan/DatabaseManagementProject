@@ -130,17 +130,16 @@ describe('theme store in the browser', () => {
 		expect(theme.mode).toBe('auto');
 	});
 
-	it('persists the choice only with preferences consent', async () => {
+	it('persists the explicit choice without waiting for preferences consent', async () => {
 		const { theme, consent } = await freshTheme();
 
+		// A display choice is functional, not tracking: it must survive a
+		// reload even while the visitor has only allowed necessary storage.
 		consent.rejectOptional();
-		theme.setMode('dark');
-		expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-
-		consent.acceptAll();
 		theme.setMode('dark');
 		expect(localStorage.getItem(STORAGE_KEY)).toBe('dark');
 
+		consent.acceptAll();
 		theme.setMode('auto');
 		expect(localStorage.getItem(STORAGE_KEY)).toBe('auto');
 	});

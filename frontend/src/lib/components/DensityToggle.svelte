@@ -17,7 +17,7 @@
 	{#each options as option (option.value)}
 		<button
 			type="button"
-			class="inline-flex size-7 items-center justify-center rounded-md transition duration-150 {tablePrefs.density ===
+			class="segment-btn inline-flex size-7 items-center justify-center rounded-md transition duration-150 {tablePrefs.density ===
 			option.value
 				? 'bg-white text-brand-700 shadow-sm'
 				: 'text-slate-400 hover:text-slate-700'}"

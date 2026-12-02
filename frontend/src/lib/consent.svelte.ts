@@ -6,12 +6,15 @@
  *   * `techmart.consent`       — the decision itself (strictly necessary, so it
  *                                is always allowed, otherwise the banner would
  *                                forget the answer on every reload);
+ *   * `techmart.theme`         — the explicit light/dark/auto display choice
+ *                                (strictly necessary: it is a functional UI
+ *                                preference, not tracking);
  *   * `techmart.locale`        — the chosen interface language (functional).
  *
  * Nothing else is stored and no third-party script is loaded, so the banner
  * has exactly two categories: `necessary` (locked on) and `preferences`
- * (opt-in). `allows()` is the single gate every writer consults before
- * touching local storage.
+ * (opt-in). `allows()` is the single gate every optional writer consults
+ * before touching local storage.
  */
 
 export type ConsentCategory = 'necessary' | 'preferences';
@@ -116,6 +119,7 @@ class ConsentStore {
 		removeRaw(STORAGE_KEY);
 		removeRaw('techmart.locale');
 		removeRaw('techmart.table');
+		removeRaw('techmart.theme');
 		this.record = null;
 		this.detailed = false;
 		this.open = true;

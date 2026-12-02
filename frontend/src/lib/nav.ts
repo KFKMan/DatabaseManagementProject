@@ -7,7 +7,7 @@ import type { TranslationKey } from './i18n.svelte';
  */
 export type NavHref = Extract<
 	RouteId,
-	'/' | '/catalog' | '/customers' | '/orders' | '/products' | '/reports'
+	'/' | '/catalog' | '/currencies' | '/customers' | '/orders' | '/products' | '/reports'
 >;
 
 export interface NavItem {
@@ -37,7 +37,10 @@ export const navGroups: NavGroup[] = [
 	},
 	{
 		label: 'nav.section.setup',
-		items: [{ href: '/catalog', label: 'nav.catalog', icon: 'tag' }]
+		items: [
+			{ href: '/catalog', label: 'nav.catalog', icon: 'tag' },
+			{ href: '/currencies', label: 'nav.currencies', icon: 'coins' }
+		]
 	}
 ];
 

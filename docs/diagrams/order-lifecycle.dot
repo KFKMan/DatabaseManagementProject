@@ -2,48 +2,57 @@
 // Regenerate with: deno task report:diagrams  (requires Graphviz `dot`).
 digraph order_lifecycle {
   graph [
-    rankdir=LR,
+    rankdir=TB,
     bgcolor="white",
-    pad=0.2,
-    nodesep=0.35,
-    ranksep=0.45,
-    fontname="Noto Sans"
+    pad=0.12,
+    nodesep=0.45,
+    ranksep=0.55,
+    fontname="Times New Roman",
+    splines=true
   ];
   node [
     shape=box,
     style="rounded,filled",
-    fontname="Noto Sans",
-    fontsize=9,
-    color="#94a3b8",
-    fillcolor="#f8fafc",
-    penwidth=1.1,
-    margin="0.14,0.09"
+    fontname="Times New Roman",
+    fontsize=10,
+    color="#666666",
+    fillcolor="#ffffff",
+    penwidth=1.0,
+    margin="0.16,0.10"
   ];
   edge [
-    color="#64748b",
-    fontname="Noto Sans",
-    fontsize=8,
-    fontcolor="#475569",
-    penwidth=1.1,
+    color="#333333",
+    fontname="Times New Roman",
+    fontsize=9,
+    fontcolor="#333333",
+    penwidth=1.0,
     arrowsize=0.7
   ];
 
   pending [label="PENDING"];
   paid [label="PAID"];
   shipped [label="SHIPPED"];
-  delivered [label="DELIVERED", fillcolor="#dcfce7", color="#16a34a"];
-  cancelled [label="CANCELLED", fillcolor="#fee2e2", color="#dc2626"];
+  delivered [label="DELIVERED", fillcolor="#e5e5e5"];
+  cancelled [label="CANCELLED", fillcolor="#f3f3f3", color="#000000"];
 
+  // Normal forward flow.
   pending -> paid;
   paid -> shipped;
   shipped -> delivered;
 
-  pending -> cancelled [style=dashed, color="#dc2626", constraint=false];
-  paid -> cancelled [style=dashed, color="#dc2626", constraint=false];
-  shipped -> cancelled [style=dashed, color="#dc2626", constraint=false];
-  delivered -> cancelled [style=dashed, color="#dc2626", constraint=false];
-  cancelled -> pending [style=dashed, color="#dc2626", label=" reopen\n (takes stock)"];
+  // Every live state may cancel; the ports keep the four arrowheads apart.
+  pending -> cancelled [style=dashed, constraint=false, headport=nw];
+  paid -> cancelled [style=dashed, constraint=false, headport=w];
+  shipped -> cancelled [style=dashed, constraint=false, headport=sw];
+  delivered -> cancelled [style=dashed, constraint=false, tailport=e, headport=w];
 
-  { rank=same; pending; paid; shipped; delivered; }
-  { rank=same; cancelled; }
+  // Reopening returns the units to stock (and is refused if they were sold).
+  cancelled -> pending [
+    style=dashed, constraint=false,
+    tailport=e,
+    headport=e,
+    label="reopen (takes stock)"
+  ];
+
+  { rank=same; delivered; cancelled; }
 }

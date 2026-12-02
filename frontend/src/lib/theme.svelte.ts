@@ -1,15 +1,16 @@
 /**
  * Colour-scheme preference. Three modes are offered: light, dark and auto
- * (follow the operating system). The choice is persisted only while the
- * visitor allows the `preferences` cookie — mirroring the language store —
- * so a first-time visitor never leaves anything in storage.
+ * (follow the operating system).
  *
- * The FOUC-prevention script in `app.html` applies the class before the
- * first paint; this store takes over after hydration and keeps the document
- * in sync with mode changes and OS switches while the tab is open.
+ * Unlike the language and table preferences, the theme is always persisted:
+ * it is the visitor's explicit display choice (no tracking, no identifier),
+ * and without persistence the toggle would silently fall back to the OS
+ * setting on every reload. The FOUC-prevention script in `app.html` reads the
+ * same key before the first paint; this store takes over after hydration and
+ * keeps the document in sync with mode changes and OS switches.
  */
 import { browser } from '$app/env';
-import { consent, readRaw, writeRaw } from './consent.svelte';
+import { readRaw, writeRaw } from './consent.svelte';
 
 export type ThemeMode = 'light' | 'dark' | 'auto';
 export type ResolvedTheme = 'light' | 'dark';
@@ -42,10 +43,10 @@ class ThemeStore {
 		this.#apply(this.#resolve());
 	}
 
-	/** Switch mode. Persisted only with the visitor's consent. */
+	/** Switch mode and remember it across reloads. */
 	setMode(mode: ThemeMode): void {
 		this.mode = mode;
-		if (consent.allows('preferences')) writeRaw(STORAGE_KEY, mode);
+		writeRaw(STORAGE_KEY, mode);
 		this.#apply(this.#resolve());
 	}
 

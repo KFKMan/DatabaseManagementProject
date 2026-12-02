@@ -93,6 +93,7 @@ describe('whole-form validation', () => {
 			name: '12345',
 			barcode: 'x',
 			price: '0',
+			currency: 'TRY',
 			stock: '-2',
 			category_id: null,
 			supplier_id: null
@@ -139,6 +140,7 @@ describe('whole-form validation', () => {
 				name: 'Milk 1L',
 				barcode: '8690000000018',
 				price: '21.50',
+				currency: 'TRY',
 				stock: '120',
 				category_id: 1,
 				supplier_id: 1
@@ -234,12 +236,12 @@ describe('form parsers produce the exact API payloads', () => {
 				name: '  Milk 1L  ',
 				barcode: ' 8690000000018 ',
 				price: ' 24.99 ',
+				currency: 'USD',
 				stock: ' 5 ',
 				category_id: 1,
 				supplier_id: 2
 			},
-			2,
-			'USD'
+			2
 		);
 
 		expect(result).toEqual({
@@ -261,6 +263,7 @@ describe('form parsers produce the exact API payloads', () => {
 			name: '12345',
 			barcode: 'x',
 			price: '0',
+			currency: 'TRY',
 			stock: '-2',
 			category_id: null,
 			supplier_id: null
@@ -285,6 +288,7 @@ describe('form parsers produce the exact API payloads', () => {
 				name: 'Phone',
 				barcode: '8690000000049',
 				price: '1250',
+				currency: 'JPY',
 				stock: '1',
 				category_id: 2,
 				supplier_id: 2
@@ -292,6 +296,24 @@ describe('form parsers produce the exact API payloads', () => {
 			0
 		);
 		expect(result.ok && result.value.price_minor).toBe(1250);
+		expect(result.ok && result.value.currency).toBe('JPY');
+	});
+
+	it('rejects a product without a valid ISO currency code', () => {
+		const result = parseProductForm(
+			{
+				name: 'Phone',
+				barcode: '8690000000049',
+				price: '1250',
+				currency: 'usd',
+				stock: '1',
+				category_id: 2,
+				supplier_id: 2
+			},
+			2
+		);
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.errors.currency).toBe('validation.selectRequired');
 	});
 
 	it('normalises a customer e-mail to lower case', () => {

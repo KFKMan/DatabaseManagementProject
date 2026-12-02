@@ -34,6 +34,7 @@
 				name: '',
 				barcode: '',
 				price: '',
+				currency: currency.base.code,
 				stock: '0',
 				category_id: null,
 				supplier_id: null
@@ -45,6 +46,7 @@
 				barcode: product.barcode,
 				// Exact integer → decimal text, with the product's own scale.
 				price: formatMoneyInput(product.price_minor, product.minor_unit),
+				currency: product.currency,
 				stock: String(product.stock),
 				category_id: product.category_id,
 				supplier_id: product.supplier_id
@@ -57,7 +59,7 @@
 			return validateProductForm(values, formCurrency.minor_unit);
 		},
 		payload(values: ProductFormValues): unknown {
-			const parsed = parseProductForm(values, formCurrency.minor_unit, formCurrency.code);
+			const parsed = parseProductForm(values, formCurrency.minor_unit);
 			if (!parsed.ok) throw new Error('invalid product form');
 			return parsed.value;
 		}
@@ -103,14 +105,20 @@
 			crud.sortDir !== 'asc'
 	);
 
+	/** The scale of the currency currently selected in the form. */
 	let formCurrency = $derived.by(() => {
-		const code = crud.editing?.currency ?? currency.base.code;
-		const row = currency.list.find((item) => item.code === code);
+		const code = crud.form.currency || currency.base.code;
+		const row = currency.row(code);
 		if (row) return { code: row.code, minor_unit: row.minor_unit };
-		return crud.editing
-			? { code: crud.editing.currency, minor_unit: crud.editing.minor_unit }
-			: { code: currency.base.code, minor_unit: currency.base.minor_unit };
+		// The table has not loaded yet (or the row is unknown): the edited
+		// product carries its own scale as the last reliable fallback.
+		if (crud.editing?.currency === code) {
+			return { code, minor_unit: crud.editing.minor_unit };
+		}
+		return { code: currency.base.code, minor_unit: currency.base.minor_unit };
 	});
+
+	let currencyOptions = $derived(currency.list.length > 0 ? currency.list : [currency.base]);
 
 	/** Refresh the canonical currency row so an edit uses the table's scale. */
 	async function openProduct(product: Product): Promise<void> {
@@ -338,6 +346,8 @@
 								>
 								<td class="table-td text-right font-semibold text-slate-900">
 									{formatMoney(product.price_minor, moneyMeta(product), i18n.locale)}
+									<span class="ml-1 text-[11px] font-medium text-slate-500">{product.currency}</span
+									>
 								</td>
 								<td class="table-td text-center">
 									<span
@@ -420,7 +430,7 @@
 			maxlength={FIELD_LIMITS.name}
 		/>
 
-		<div class="grid gap-4 sm:grid-cols-3">
+		<div class="grid gap-4 sm:grid-cols-2">
 			<TextField
 				label={i18n.t('products.form.barcode')}
 				placeholder="8690000000018"
@@ -438,6 +448,24 @@
 				inputmode="decimal"
 				required
 			/>
+			<div>
+				<label class="label" for="product-currency">
+					{i18n.t('products.form.currency')}<span class="text-rose-500">*</span>
+				</label>
+				<select
+					id="product-currency"
+					class="input"
+					class:input-error={crud.fieldErrors.currency}
+					bind:value={crud.form.currency}
+				>
+					{#each currencyOptions as row (row.code)}
+						<option value={row.code}>{row.code} — {row.name} ({row.symbol})</option>
+					{/each}
+				</select>
+				<p class="mt-1.5 text-xs text-slate-500">
+					{i18n.t('products.form.currencyHint', { digits: formCurrency.minor_unit })}
+				</p>
+			</div>
 			<TextField
 				label={i18n.t('products.form.stock')}
 				placeholder="0"

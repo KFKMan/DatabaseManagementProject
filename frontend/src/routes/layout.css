@@ -134,6 +134,7 @@
 	}
 
 	.bulk-select option {
+		background-color: #ffffff;
 		color: rgb(15 23 42);
 	}
 
@@ -472,6 +473,16 @@ html.dark {
 	--color-slate-900: #eef2fa;
 	--color-slate-950: #0a101d;
 
+	/* Brand is used for both tinted surfaces and solid fills. Steps 50/100
+	   become navy washes so chips and icon tiles stay quiet, while 700–900
+	   become light accents for links and labels on those surfaces. Steps
+	   400–600 keep their saturated values for solid buttons. */
+	--color-brand-50: #1a1c3d;
+	--color-brand-100: #232454;
+	--color-brand-700: #a5b4fc;
+	--color-brand-800: #c7d2fe;
+	--color-brand-900: #e0e7ff;
+
 	/* Tinted feedback surfaces: dark washes for the 50/100/200 fills and
 	   borders, bright accents for the 700–900 labels that sit on them. */
 	--color-rose-50: #2a1215;
@@ -548,8 +559,42 @@ html.dark .text-white {
 	color: #ffffff;
 }
 
-/* Panels that are dark in both themes re-scope the white token so their
-   translucent chips (`bg-white/10`, `border-white/5`) stay translucent. */
+/* 600 is a solid-fill step; as text on navy it needs the lighter accent. */
+html.dark .text-brand-600 {
+	color: var(--color-brand-300);
+}
+
+/* Row actions sit on the navy surface; lift them from slate-500 so the
+   pencil / cart / trash icons stay visible. */
+html.dark .btn-icon {
+	color: var(--color-slate-400);
+}
+
+/* Segmented controls (theme, language, density): the active pill is white in
+   light mode. On navy `--color-white` is a surface colour, so paint it with a
+   visible slate fill and a light accent label instead of a dark hole. */
+html.dark .segment-btn[aria-pressed='true'] {
+	background-color: var(--color-slate-200);
+	color: var(--color-brand-200);
+}
+
+/* @tailwindcss/forms paints unchecked boxes white, which is a bright hole on
+   the navy surface. Keep them dark; the checked state still uses the brand
+   accent (currentColor) with a white tick. */
+html.dark .checkbox:not(:checked) {
+	background-color: var(--color-slate-100);
+	border-color: var(--color-slate-300);
+}
+
+/* Panels that are dark in both themes keep the light-theme values for the
+   tokens they use against their literal dark surface: `white` for translucent
+   chips (`bg-white/10`), `slate-300` for body labels (the page palette maps it
+   to a quiet border instead), `slate-900` for the bulk bar's solid background
+   (the page palette maps it to a light surface) and `rose-200` for the danger
+   label on that bar. */
 html.dark .dark-panel {
 	--color-white: #ffffff;
+	--color-slate-300: #cbd5e1;
+	--color-slate-900: #0f172a;
+	--color-rose-200: #fecdd3;
 }

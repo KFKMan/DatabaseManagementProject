@@ -462,12 +462,12 @@ export interface components {
 			phone: string;
 			/**
 			 * Format: int64
-			 * @description Total spent excluding cancelled orders, in stored minor units
-			 *     (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).
+			 * @description Total spent excluding cancelled orders, in minor units of the base
+			 *     currency (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).
 			 *
-			 *     No currency conversion happens: the demo store sells in its base
-			 *     currency, and the dashboard/report revenue figures are the same sum
-			 *     restricted to the base currency.
+			 *     No currency conversion happens: like the dashboard/report revenue
+			 *     figures, this total sums base-currency orders only, so the UI can
+			 *     render it with the base currency's scale.
 			 */
 			total_spent_minor: number;
 		};
@@ -537,7 +537,7 @@ export interface components {
 		HealthMessage: {
 			message: string;
 			ok: boolean;
-			/** @example 1.0.0 */
+			/** @example 1.1.0 */
 			version: string;
 		};
 		LowStockProduct: {
@@ -738,12 +738,12 @@ export interface components {
 				phone: string;
 				/**
 				 * Format: int64
-				 * @description Total spent excluding cancelled orders, in stored minor units
-				 *     (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).
+				 * @description Total spent excluding cancelled orders, in minor units of the base
+				 *     currency (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).
 				 *
-				 *     No currency conversion happens: the demo store sells in its base
-				 *     currency, and the dashboard/report revenue figures are the same sum
-				 *     restricted to the base currency.
+				 *     No currency conversion happens: like the dashboard/report revenue
+				 *     figures, this total sums base-currency orders only, so the UI can
+				 *     render it with the base currency's scale.
 				 */
 				total_spent_minor: number;
 			}[];

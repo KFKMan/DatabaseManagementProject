@@ -233,6 +233,8 @@ export interface ProductFormValues {
 	name: string;
 	barcode: string;
 	price: string;
+	/** ISO-4217 code the price is expressed in. */
+	currency: string;
 	stock: string;
 	category_id: number | null;
 	supplier_id: number | null;
@@ -274,6 +276,9 @@ export const productFormSchema = (minorUnit: number) =>
 		name: nameField,
 		barcode: barcodeField,
 		price: priceField(minorUnit),
+		// The select only offers rows from `/api/currencies`, so a 3-letter
+		// upper-case code is the one shape the API accepts.
+		currency: z.string().regex(/^[A-Z]{3}$/, 'validation.selectRequired'),
 		stock: stockField,
 		category_id: selectField,
 		supplier_id: selectField
@@ -350,15 +355,18 @@ export function validateOrderForm(value: OrderFormValues): FieldErrors {
  * field errors instead when anything is invalid, so a submit handler can do:
  *
  * ```ts
- * const parsed = parseProductForm(form, currency.base.minor_unit);
+ * const parsed = parseProductForm(form, formCurrency.minor_unit);
  * if (!parsed.ok) { fieldErrors = parsed.errors; return; }
  * await api.createProduct(parsed.value);
  * ```
+ *
+ * The currency code comes from the form itself; `minorUnit` is the scale of
+ * that currency, read from `/api/currencies`, and is used only to turn the
+ * typed decimal into exact integer minor units.
  */
 export function parseProductForm(
 	value: ProductFormValues,
-	minorUnit = 2,
-	currency = 'TRY'
+	minorUnit = 2
 ): FormResult<ProductInput> {
 	const parsed = toResult(productFormSchema(minorUnit).safeParse(value));
 	if (!parsed.ok) return parsed;
@@ -368,7 +376,7 @@ export function parseProductForm(
 			name: parsed.value.name,
 			barcode: parsed.value.barcode,
 			price_minor: parsed.value.price,
-			currency,
+			currency: parsed.value.currency,
 			stock: parsed.value.stock,
 			category_id: parsed.value.category_id,
 			supplier_id: parsed.value.supplier_id

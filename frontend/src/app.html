@@ -18,6 +18,9 @@
 					mode === 'dark' ||
 					(mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 				if (dark) document.documentElement.classList.add('dark');
+				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+				var meta = document.querySelector('meta[name="theme-color"]');
+				if (meta) meta.setAttribute('content', dark ? '#0b1220' : '#f8fafc');
 			} catch (e) {
 				/* storage unavailable — stay in light mode */
 			}

@@ -8,28 +8,6 @@
 
 ---
 
-## At a glance
-
-| Area | Summary |
-| --- | --- |
-| **Stack** | SQLite 3 (bundled) / PostgreSQL 16 · Rust (Axum + SeaORM) · SvelteKit 3 (TypeScript, Tailwind CSS 4) · Deno 2 · nginx gateway |
-| **Schema** | 7 tables, every column `NOT NULL`, six identity primary keys plus the ISO-4217 currency code, explicit `UNIQUE` / `CHECK` / `FOREIGN KEY` constraints |
-| **API** | 22 documented paths / 36 operations, OpenAPI 3.1, RFC 9457 problem documents, typed client generated from the spec |
-| **Quality** | 106 Rust tests (93 unit across the server and entity crates + 3 API end-to-end + 3 factories + 7 property-based) · 188 frontend unit tests · 17 mocked + 4 full-stack E2E · mutation testing · 93.81 % Rust and 99.67 % frontend statement coverage |
-| **Deployment** | One self-contained executable (SQLite + embedded UI) · or Compose with PostgreSQL → <http://localhost:8080> |
-
-## Contents
-
-| § | Section | § | Section |
-| --- | --- | --- | --- |
-| 1 | Abstract | 8 | User interface |
-| 2 | Problem and scope | 9 | Testing evidence |
-| 3 | Architecture | 10 | Deployment |
-| 4 | Database design (EER, normalisation, referential actions) | 11 | Limitations |
-| 5 | Required operations | 12 | Screenshots |
-| 6 | API and errors | 13 | Conclusion |
-| 7 | Validation | 14 | References |
-
 ## 1. Abstract
 
 TechMart is a store back office for a small retail chain. It manages product
@@ -42,14 +20,25 @@ is defined in code and created by migrations, so the project can be rebuilt
 from an empty machine with one command or one executable.
 
 All eight database operations required by the assignment are demonstrated in the
-user interface and documented in the API.
+user interface and documented in the API. Table 1.1 summarises the delivered
+system.
+
+Table — The delivered system at a glance.
+
+| Area | Summary |
+| --- | --- |
+| **Stack** | SQLite 3 (bundled) / PostgreSQL 16 · Rust (Axum + SeaORM) · SvelteKit 3 (TypeScript, Tailwind CSS 4) · Deno 2 · nginx gateway |
+| **Schema** | 7 tables, every column `NOT NULL`, six identity primary keys plus the ISO-4217 currency code, explicit `UNIQUE` / `CHECK` / `FOREIGN KEY` constraints |
+| **API** | 22 documented paths / 36 operations, OpenAPI 3.1, RFC 9457 problem documents, typed client generated from the spec |
+| **Quality** | 106 Rust tests (93 unit across the server and entity crates + 3 API end-to-end + 3 factories + 7 property-based) · 188 frontend unit tests · 17 mocked + 4 full-stack E2E · mutation testing · 93.81 % Rust and 99.67 % frontend statement coverage |
+| **Deployment** | One self-contained executable (SQLite + embedded UI) · or Compose with PostgreSQL → <http://localhost:8080> |
 
 ## 2. Problem and scope
 
 A store needs a single place to answer: what do we sell, who supplies it, who buys
 it, what did they buy, and how much revenue did each category produce? Spreadsheets
-cannot enforce consistency across these questions. The project therefore models
-the retail domain as seven related tables and exposes CRUD screens plus three
+cannot enforce consistency across these questions. The project therefore models the
+retail domain as seven related tables and exposes CRUD screens plus three
 analytical reports.
 
 Out of scope: authentication, payments, multi-store inventory, and supplier
@@ -58,12 +47,12 @@ transactional writes and a clear demonstration of each required operation.
 
 ## 3. Architecture
 
-![Figure 1 — Compose architecture: nginx serves the SvelteKit client and routes /api and the documentation viewers to the Axum API, which reaches PostgreSQL through SeaORM. The standalone release replaces the gateway, frontend and PostgreSQL with one binary serving the embedded UI and a SQLite file.](diagrams/architecture.svg)
+![Compose architecture: nginx serves the SvelteKit client and routes /api and the documentation viewers to the Axum API, which reaches PostgreSQL through SeaORM. The standalone release replaces the gateway, frontend and PostgreSQL with one binary serving the embedded UI and a SQLite file.](diagrams/architecture.svg){width=88%}
 
 The request path is deliberately short: the browser talks only to nginx on port
 8080; nginx serves the pre-built SvelteKit client and proxies `/api`, `/docs`,
 `/redoc` and `/scalar` to the Rust API; the API is the only process that opens a
-database connection. Every arrow in Figure 1 is a network hop that can be
+database connection. Every arrow in Figure 3.1 is a network hop that can be
 observed in the Compose stack. The standalone executable keeps the same API and
 UI but removes the network hops: Axum serves the embedded assets and opens a
 local SQLite file, so only one process is running.
@@ -91,7 +80,20 @@ hierarchy: products, customers and suppliers are independent entities, while
 `order_items` is existence-dependent on `orders` but still carries a surrogate
 key so a line can be referenced directly.
 
+Figure 4.1 is the same model in Chen notation: entity types are rectangles,
+relationships are diamonds with their cardinality ratio, and key attributes are
+underlined ellipses. Every relationship is binary 1:N and there is no
+specialization hierarchy, so Figure 4.2 adds the attributes, SQL types and key
+constraints.
+
+![Conceptual entity-relationship diagram in Chen notation. Rectangles are entity types, diamonds are relationship types with their cardinality ratio, and ellipses are key attributes; non-key attributes appear in Figure 4.2.](diagrams/er-chen.svg)
+
 ### 4.1 Tables and key constraints
+
+Table 4.1 lists the seven relations with their primary keys and the constraints
+that protect each one.
+
+Table — Primary keys and important constraints of the seven relations.
 
 | Table | Primary key | Important constraints |
 | --- | --- | --- |
@@ -115,7 +117,7 @@ Every column is `NOT NULL`: the schema contains no nullable business field, whic
 satisfies requirement IV. The six business tables use auto-increment identity
 primary keys (requirement V); the currency relation keeps its natural ISO code.
 
-Figure 2 is the enhanced model used by the implementation: it shows every
+Figure 4.2 is the enhanced model used by the implementation: it shows every
 relation, every attribute and its SQL type, the key of each relation, and the
 cardinality of each relationship. The currency relation is shared by products,
 orders and order lines because every monetary value is stored with the currency
@@ -123,9 +125,7 @@ that gives its minor unit meaning. A partial unique index
 (`uq_currencies_single_base`) permits at most one row with `is_base = TRUE`, so
 the store has exactly one bookkeeping currency without a second table.
 
-<!-- page: landscape -->
-![Figure 2 — Enhanced entity-relationship (EER) diagram. PK/FK/UK mark primary, foreign and unique keys; the tee end is “one” and the crow's foot is “many”. All relationships are 1:N.](diagrams/eer.svg)
-<!-- /page -->
+![Enhanced entity-relationship (EER) diagram. PK/FK/UK mark primary, foreign and unique keys; the tee end is “one” and the crow's foot is “many”. All relationships are 1:N.](diagrams/eer.svg)
 
 ### 4.2 Normalisation and integrity
 
@@ -173,7 +173,16 @@ The model is in third normal form (and in BCNF for every relation):
   refused when they have been sold since), and deleting a *cancelled* order
   restores nothing — otherwise the same units would come back twice.
 
-![Figure 3 — Order status lifecycle. Solid arrows are the normal forward flow; dashed arrows into CANCELLED restore reserved stock, and reopening a cancelled order consumes it again.](diagrams/order-lifecycle.svg)
+Figure 4.3 reduces the schema to its referential integrity graph: every arrow
+starts at a foreign key and points at the primary key it references. Solid
+arrows delete their children (`ON DELETE CASCADE`); dashed arrows refuse the
+delete while a child exists (`ON DELETE RESTRICT`). The graph is the mapping
+the database engine enforces, and it is the reason the API can translate a
+foreign-key error into a readable 409 Conflict.
+
+![Referential integrity graph. Each arrow runs from a foreign key to the primary key it references; solid arrows are ON DELETE CASCADE and dashed arrows are ON DELETE RESTRICT, with the foreign-key column named on the arrow.](diagrams/relational.svg)
+
+![Order status lifecycle. Solid arrows are the normal forward flow; dashed arrows into CANCELLED restore reserved stock, and reopening a cancelled order consumes it again.](diagrams/order-lifecycle.svg)
 
 The API currently accepts any of the five valid statuses as a target, so the
 state machine is a convention rather than a server-enforced guard. The stock
@@ -188,11 +197,34 @@ Indexes are created on every foreign-key column. The order listing uses
 unfiltered recent-orders dashboard keeps `orders(order_date)`. The product
 `(stock, name)` composite supports low-stock scans and stock-sorted catalogues,
 while `products(name)` and `customers(last_name)` support the search screens.
-These indexes provide usable plans as the tables grow; PostgreSQL correctly
-chooses sequential scans for the tiny seeded fixture, which is why the report
-does not claim a measured speedup from them.
+Table 4.2 lists the complete index inventory of the final schema.
+
+Table — Index inventory of the final schema; unique constraints are listed last.
+
+| Index | Table | Columns | Serves |
+| --- | --- | --- | --- |
+| `idx_products_category_id` | `products` | `category_id` | category filter and join |
+| `idx_products_supplier_id` | `products` | `supplier_id` | supplier filter and join |
+| `idx_orders_customer_id` | `orders` | `customer_id` | customer order history |
+| `idx_order_items_order_id` | `order_items` | `order_id` | order detail join |
+| `idx_order_items_product_id` | `order_items` | `product_id` | product sales join |
+| `idx_products_name` | `products` | `name` | catalogue search |
+| `idx_customers_last_name` | `customers` | `last_name` | customer search |
+| `idx_orders_order_date` | `orders` | `order_date` | recent orders on the dashboard |
+| `idx_orders_status_date_id` | `orders` | `status, order_date, id` | status-filtered paging, stable order |
+| `idx_products_stock_name` | `products` | `stock, name` | low-stock list, stock-sorted catalogue |
+| `uq_currencies_single_base` | `currencies` | `is_base` (partial) | at most one base currency |
+| `UNIQUE` constraints | `categories.name`, `suppliers.name`, `suppliers.email`, `customers.email`, `products.barcode` | one column each | duplicate prevention |
+
+These indexes give usable plans as the tables grow; PostgreSQL still chooses
+sequential scans for the tiny seeded fixture, so no measured speedup is claimed.
 
 ## 5. Required operations — evidence map
+
+Table 5.1 maps each of the eight required operations to the code that
+implements it and to the place where it can be demonstrated during the viva.
+
+Table — The eight required operations, their implementation and their demonstration.
 
 | # | Requirement | Implementation | Evidence in the application |
 | --- | --- | --- | --- |
@@ -300,7 +332,10 @@ asserts that the error appears and that zero POST requests reach the API.
 The Rust suite, coverage gates, mutation testing, frontend unit/type-check rows
 and the mocked E2E suite were re-run on 2 December 2026. The full-stack suite was
 last verified on 1 December 2026 against the standalone SQLite binary and on
-28 November 2026 against the Compose/PostgreSQL stack.
+28 November 2026 against the Compose/PostgreSQL stack. Table 9.1 lists every
+executed command with its result.
+
+Table — Verification commands executed on this checkout and their results.
 
 | Layer | Command | Result |
 | --- | --- | --- |
@@ -358,7 +393,9 @@ order-dependent. The API-client contract test asserts method, path, query and
 body for every operation in the generated document, including the new detail
 reads.
 
-Measured coverage on this checkout:
+Measured coverage on this checkout is given in Table 9.2.
+
+Table — Measured statement, branch and function coverage per layer.
 
 | Layer | Statements / lines | Branches / regions | Functions |
 | --- | --- | --- | --- |
@@ -400,7 +437,9 @@ drawer share one focus trap and a reference-counted body scroll lock
 ### 9.2 Benchmarks and one measured optimisation
 
 Criterion benchmarks (`crates/server/benches/validation.rs`, `--quick`) on this
-machine:
+machine are shown in Table 9.3.
+
+Table — Criterion benchmark timings for the validation and search helpers.
 
 | Bench | Time |
 | --- | --- |
@@ -490,7 +529,7 @@ database volume.
   multi-currency dataset would need FX rates and per-currency totals. The seeded
   store trades entirely in TRY.
 - The status endpoint accepts any of the five valid statuses rather than
-  enforcing the transition graph in Figure 3. The stock ledger remains correct
+  enforcing the transition graph in Figure 4.4. The stock ledger remains correct
   for every transition into or out of `CANCELLED`, but a direct API client can
   still skip a step that the UI would not offer.
 - Future: purchase orders and stock movements, optimistic locking on edits,
@@ -608,3 +647,55 @@ data volume.
 7. OpenAPI Initiative. *OpenAPI Specification 3.1.0*.
    <https://spec.openapis.org/oas/v3.1.0>
 8. Microsoft. *Playwright Documentation*. <https://playwright.dev/>
+
+## Appendix A. Data dictionary
+
+Table A.1 is the complete logical schema: every relation, column, SQL type and
+constraint as created by the migrations. `PK` marks a primary key, `FK` a
+foreign key, `UK` a unique column; RESTRICT and CASCADE are the `ON DELETE`
+actions of the foreign key.
+
+Table — Complete data dictionary of the seven relations.
+
+| Table | Column | Type | Key / constraints |
+| --- | --- | --- | --- |
+| `currencies` | `code` | `CHAR(3)` | PK, length 3 |
+| `currencies` | `name` | `VARCHAR(64)` | NOT NULL, non-empty |
+| `currencies` | `symbol` | `VARCHAR(8)` | NOT NULL, non-empty |
+| `currencies` | `minor_unit` | `SMALLINT` | NOT NULL, `0 … 4` |
+| `currencies` | `is_base` | `BOOLEAN` | NOT NULL, one true row (partial unique) |
+| `categories` | `id` | `INTEGER` | PK, auto-increment |
+| `categories` | `name` | `VARCHAR(100)` | NOT NULL, UK, non-empty |
+| `categories` | `description` | `VARCHAR(500)` | NOT NULL, non-empty |
+| `suppliers` | `id` | `INTEGER` | PK, auto-increment |
+| `suppliers` | `name` | `VARCHAR(150)` | NOT NULL, UK, non-empty |
+| `suppliers` | `contact_person` | `VARCHAR(150)` | NOT NULL, non-empty |
+| `suppliers` | `phone` | `VARCHAR(20)` | NOT NULL, length 7–20 |
+| `suppliers` | `email` | `VARCHAR(150)` | NOT NULL, UK, e-mail shape |
+| `suppliers` | `address` | `VARCHAR(255)` | NOT NULL, non-empty |
+| `products` | `id` | `INTEGER` | PK, auto-increment |
+| `products` | `name` | `VARCHAR(150)` | NOT NULL, non-empty |
+| `products` | `barcode` | `VARCHAR(32)` | NOT NULL, UK |
+| `products` | `price_minor` | `BIGINT` | NOT NULL, `> 0` |
+| `products` | `currency_code` | `CHAR(3)` | NOT NULL, default `TRY`, FK → `currencies.code` (RESTRICT) |
+| `products` | `stock` | `INTEGER` | NOT NULL, `>= 0` |
+| `products` | `category_id` | `INTEGER` | NOT NULL, FK → `categories.id` (RESTRICT) |
+| `products` | `supplier_id` | `INTEGER` | NOT NULL, FK → `suppliers.id` (RESTRICT) |
+| `customers` | `id` | `INTEGER` | PK, auto-increment |
+| `customers` | `first_name` | `VARCHAR(100)` | NOT NULL, non-empty |
+| `customers` | `last_name` | `VARCHAR(100)` | NOT NULL, non-empty |
+| `customers` | `email` | `VARCHAR(150)` | NOT NULL, UK, e-mail shape |
+| `customers` | `phone` | `VARCHAR(20)` | NOT NULL, length 7–20 |
+| `customers` | `address` | `VARCHAR(255)` | NOT NULL, non-empty |
+| `orders` | `id` | `INTEGER` | PK, auto-increment |
+| `orders` | `customer_id` | `INTEGER` | NOT NULL, FK → `customers.id` (CASCADE) |
+| `orders` | `order_date` | `TIMESTAMP` | NOT NULL, default `CURRENT_TIMESTAMP` |
+| `orders` | `status` | `VARCHAR(20)` | NOT NULL, one of five lifecycle states |
+| `orders` | `total_amount_minor` | `BIGINT` | NOT NULL, default `0`, `>= 0` |
+| `orders` | `currency_code` | `CHAR(3)` | NOT NULL, default `TRY`, FK → `currencies.code` (RESTRICT) |
+| `order_items` | `id` | `INTEGER` | PK, auto-increment |
+| `order_items` | `order_id` | `INTEGER` | NOT NULL, FK → `orders.id` (CASCADE) |
+| `order_items` | `product_id` | `INTEGER` | NOT NULL, FK → `products.id` (RESTRICT) |
+| `order_items` | `quantity` | `INTEGER` | NOT NULL, `> 0` |
+| `order_items` | `unit_price_minor` | `BIGINT` | NOT NULL, `> 0` |
+| `order_items` | `currency_code` | `CHAR(3)` | NOT NULL, default `TRY`, FK → `currencies.code` (RESTRICT) |

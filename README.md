@@ -62,8 +62,8 @@ deno task standalone --target x86_64-unknown-linux-musl
 The GitHub workflow is tag-driven. After the release commit is on `main`:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0       # builds all four archives and publishes the release
+git tag v1.1.0
+git push origin v1.1.0       # builds all four archives and publishes the release
 ```
 
 GitHub Actions is a convenience, not a requirement. When the workflow cannot
@@ -71,8 +71,8 @@ run (exhausted Actions minutes, no network), the Linux and Windows archives are
 built on a normal Linux machine and published by hand:
 
 ```bash
-scripts/build-release-local.sh v1.0.0            # writes dist/*.tar.gz, *.zip, *.sha256
-scripts/build-release-local.sh v1.0.0 --publish  # and creates the GitHub Release
+scripts/build-release-local.sh v1.1.0            # writes dist/*.tar.gz, *.zip, *.sha256
+scripts/build-release-local.sh v1.1.0 --publish  # and creates the GitHub Release
 ```
 
 Before packaging, the script runs the same gate as the workflow: `cargo fmt
@@ -119,8 +119,9 @@ docker compose up --build     # or: ./start.sh   (Windows: .\start.ps1)
 | VII | Update | Edit one product and show that the other rows are unchanged |
 | VIII | Cascade delete | Delete a customer → confirmation warning, then its orders and lines disappear |
 
-The full report, EER diagram, requirement map and screenshots are in
-[`docs/REPORT.md`](docs/REPORT.md). The PDF is built from that single Markdown
+The full report — conceptual ER diagram, enhanced EER diagram, referential
+integrity graph, requirement map, test evidence, screenshots and the complete
+data dictionary — is in [`docs/REPORT.md`](docs/REPORT.md). The PDF is built from that single Markdown
 source:
 
 ```bash
@@ -128,6 +129,16 @@ deno task report            # → REPORT.pdf (committed deliverable)
 deno task report --html     # also writes docs/report/report.html for debugging
 deno task report:diagrams   # regenerate the SVG diagrams from their .dot sources
 ```
+
+The builder sets the document in Times New Roman (12 pt, 1.5 line spacing),
+starts every chapter on a new page, numbers figures and tables per chapter
+(`Figure 4.1`, `Table 9.2`) and generates the Contents page with the real page
+numbers, plus lists of figures and tables. A line `Table — caption` directly
+above a Markdown table becomes that
+table's numbered caption; image alt text becomes the figure caption. The font
+must be installed on the build machine (user fonts are enough, e.g.
+`~/.local/share/fonts`); without it Chromium substitutes the metrically
+identical Liberation Serif.
 
 The first run needs Playwright's Chromium (`cd frontend && deno task test:e2e:install`).
 `report:diagrams` needs Graphviz `dot`; the generated SVGs are committed, so it
@@ -311,13 +322,18 @@ Useful environment variables:
    when the cap is reached instead of silently presenting a partial total.
 6. **Categories & suppliers** — server-side search, sorting and pagination, CRUD
    with delete protection when products still reference the row.
+7. **Currencies** — the ISO-4217 reference table with the base currency
+   highlighted, each row's decimal scale and a sample amount. The product form
+   prices in any listed currency, and the order wizard filters products to one
+   currency per order.
 
 Edit modals open instantly from the cached list row, then refresh that one record
 from its `GET /api/{resource}/{id}` endpoint so stale table data never overwrites
 a change; products do the same for their currency's scale through
-`GET /api/currencies/{code}`. The order wizard resolves customers through
-`GET /api/customers/for-order`, a lightweight endpoint that returns only the
-picker fields.
+`GET /api/currencies/{code}` and can be repriced in any currency the table
+lists. The order wizard resolves customers through `GET /api/customers/for-order`,
+a lightweight endpoint that returns only the picker fields, and keeps every
+line in one currency because the API rejects a mixed-currency order.
 
 The whole UI is bilingual (English/Turkish) and offers a light/dark/auto colour
 scheme that follows the operating system by default.
@@ -345,7 +361,10 @@ scheme that follows the operating system by default.
   API returns `*_minor` integers with the matching `currency` + `minor_unit`, so
   the browser divides by `10 ** minor_unit` only for display — arithmetic and
   storage stay integral (order totals use checked integer math in one SQL
-  transaction). Adding a currency is a new row, not a code change.
+  transaction). A product can be priced in any listed currency; one order is
+  always single-currency, and the dashboard, report and customer totals are
+  base-currency only so they can share one scale. Adding a currency is a new
+  row, not a code change.
 - **Type safety.** The API client mirrors the Rust DTOs, order status is a closed
   union, `i18n.t()` rejects a missing or extra `{placeholder}`, and
   `svelte-check` reports zero errors.

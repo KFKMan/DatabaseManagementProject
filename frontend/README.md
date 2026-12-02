@@ -21,17 +21,17 @@ The release binary embeds the static build; end users never need Deno, Node or
 
 ## Where things live
 
-| Path                    | What                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `src/routes/`           | One folder per page: dashboard, products, customers, orders, reports, catalog  |
-| `src/lib/api.ts`        | The only HTTP client; every failure becomes an `ApiProblem`                    |
-| `src/lib/validation.ts` | Zod schemas that validate a form _and_ parse it into the API payload           |
-| `src/lib/i18n/`         | English source dictionary plus the Turkish translation, typed key by key       |
-| `src/lib/components/`   | Shared UI: modal, table controls, toasts, pagination, confirm dialog           |
-| `src/lib/problems.ts`   | RFC 9457 error → localised sentence or field-level message                     |
-| `src/lib/*.spec.ts`     | Vitest unit suites (formatting, money, validation, i18n, consent, API client)  |
-| `e2e/`                  | Playwright suites: mocked API, full stack, and the keyboard/mobile a11y checks |
-| `scripts/load-test.ts`  | Dependency-free throughput / error-rate / latency harness (`deno task load`)   |
+| Path                    | What                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| `src/routes/`           | One folder per page: dashboard, products, customers, orders, reports, catalog, currencies |
+| `src/lib/api.ts`        | The only HTTP client; every failure becomes an `ApiProblem`                               |
+| `src/lib/validation.ts` | Zod schemas that validate a form _and_ parse it into the API payload                      |
+| `src/lib/i18n/`         | English source dictionary plus the Turkish translation, typed key by key                  |
+| `src/lib/components/`   | Shared UI: modal, table controls, toasts, pagination, confirm dialog                      |
+| `src/lib/problems.ts`   | RFC 9457 error → localised sentence or field-level message                                |
+| `src/lib/*.spec.ts`     | Vitest unit suites (formatting, money, validation, i18n, consent, API client)             |
+| `e2e/`                  | Playwright suites: mocked API, full stack, and the keyboard/mobile a11y checks            |
+| `scripts/load-test.ts`  | Dependency-free throughput / error-rate / latency harness (`deno task load`)              |
 
 ## Quality gates
 

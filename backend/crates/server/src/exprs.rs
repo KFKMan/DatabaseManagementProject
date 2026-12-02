@@ -69,6 +69,25 @@ pub fn sum_where_not<E: IntoColumnRef, S: Into<SimpleExpr>>(
     Func::sum(SimpleExpr::Case(Box::new(case))).into()
 }
 
+/// SUM(value) over the joined rows where `exclude` is not `not_status` **and**
+/// the currency row is the store's base currency.
+///
+/// The customer list renders its "spent" figure with the base currency's
+/// scale, so adding another currency's minor units would produce a
+/// meaningless total. A LEFT JOIN keeps customers without orders at 0.
+pub fn sum_where_not_in_base<V: IntoColumnRef, S: Into<SimpleExpr>, B: IntoColumnRef>(
+    value_column: V,
+    exclude_column: V,
+    not_status: S,
+    is_base_column: B,
+) -> SimpleExpr {
+    let when = sea_orm::sea_query::Condition::all()
+        .add(col(exclude_column).ne(not_status.into()))
+        .add(col(is_base_column).eq(true));
+    let case = sea_orm::sea_query::Expr::case(when, col(value_column)).finally(0);
+    Func::sum(SimpleExpr::Case(Box::new(case))).into()
+}
+
 /// Case-insensitive, diacritic-tolerant "contains" search.
 ///
 /// The haystack and needle are folded to ASCII so "ayse" finds "Ayşe" and

@@ -1,0 +1,95 @@
+// Conceptual entity-relationship diagram in Chen notation (source for
+// docs/diagrams/er-chen.svg). Regenerate with: deno task report:diagrams.
+//
+// Rectangles are entity types, diamonds are relationship types, ellipses are
+// key attributes (underlined by convention in Chen notation). Every
+// relationship is binary 1:N; the "1" label sits on the parent side and the
+// "N" label on the child side. All non-key attributes are listed in the
+// enhanced diagram (eer.svg).
+digraph er_chen {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad=0.12,
+    nodesep=0.30,
+    ranksep=0.38,
+    fontname="Times New Roman",
+    splines=true
+  ];
+  node [
+    fontname="Times New Roman",
+    fontsize=10,
+    color="#000000",
+    penwidth=1.0
+  ];
+  edge [
+    color="#000000",
+    penwidth=0.9,
+    arrowhead=none,
+    fontname="Times New Roman",
+    fontsize=9
+  ];
+
+  // ------------------------------------------------------------- entity types
+  categories [shape=box, label=<<B>categories</B>>];
+  suppliers [shape=box, label=<<B>suppliers</B>>];
+  currencies [shape=box, label=<<B>currencies</B>>];
+  products [shape=box, label=<<B>products</B>>];
+  customers [shape=box, label=<<B>customers</B>>];
+  orders [shape=box, label=<<B>orders</B>>];
+  order_items [shape=box, label=<<B>order_items</B>>];
+
+  // -------------------------------------------------------- key attributes
+  categories_id [shape=ellipse, label=<<U>id</U>>, width=0.55, height=0.28];
+  suppliers_id [shape=ellipse, label=<<U>id</U>>, width=0.55, height=0.28];
+  currencies_code [shape=ellipse, label=<<U>code</U>>, width=0.75, height=0.28];
+  products_id [shape=ellipse, label=<<U>id</U>>, width=0.55, height=0.28];
+  customers_id [shape=ellipse, label=<<U>id</U>>, width=0.55, height=0.28];
+  orders_id [shape=ellipse, label=<<U>id</U>>, width=0.55, height=0.28];
+  order_items_id [shape=ellipse, label=<<U>id</U>>, width=0.55, height=0.28];
+
+  categories_id -> categories;
+  suppliers_id -> suppliers;
+  currencies_code -> currencies;
+  products_id -> products;
+  customers_id -> customers;
+  orders_id -> orders;
+  order_items_id -> order_items;
+
+  // -------------------------------------------------------- relationships
+  has [shape=diamond, label=<<B>has</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=0.95, height=0.52];
+  supplies [shape=diamond, label=<<B>supplies</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+  priced_products [shape=diamond, label=<<B>priced in</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+  priced_orders [shape=diamond, label=<<B>settled in</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+  priced_items [shape=diamond, label=<<B>quoted in</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+  includes [shape=diamond, label=<<B>appears on</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+  contains [shape=diamond, label=<<B>contains</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+  places [shape=diamond, label=<<B>places</B><BR/><FONT POINT-SIZE="8">1:N</FONT>>, width=1.10, height=0.52];
+
+  categories -> has;
+  has -> products;
+  suppliers -> supplies;
+  supplies -> products;
+  currencies -> priced_products;
+  priced_products -> products;
+  currencies -> priced_orders;
+  priced_orders -> orders;
+  currencies -> priced_items;
+  priced_items -> order_items;
+  products -> includes;
+  includes -> order_items;
+  orders -> contains;
+  contains -> order_items;
+  customers -> places;
+  places -> orders;
+
+  // --------------------------------------------------------------- ranking
+  { rank=same; categories; categories_id; suppliers; suppliers_id; currencies; currencies_code; }
+  { rank=same; has; supplies; priced_products; }
+  { rank=same; products; products_id; }
+  { rank=same; includes; priced_orders; priced_items; }
+  { rank=same; order_items; order_items_id; customers; customers_id; }
+  { rank=same; contains; }
+  { rank=same; orders; orders_id; }
+  { rank=same; places; }
+}

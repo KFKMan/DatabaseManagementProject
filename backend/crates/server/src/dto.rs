@@ -27,7 +27,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
 // Short aliases so `from_expr` strings stay readable.
-use crate::exprs::{cast_bigint, coalesce, col, count, product, sum, sum_where_not};
+use crate::exprs::{cast_bigint, coalesce, col, count, product, sum, sum_where_not_in_base};
 
 // ---------------------------------------------------------------------------
 // Generic wrappers
@@ -55,7 +55,7 @@ pub struct OkMessage {
 pub struct HealthMessage {
     pub ok: bool,
     pub message: String,
-    #[schema(example = "1.0.0")]
+    #[schema(example = "1.1.0")]
     pub version: &'static str,
 }
 
@@ -266,14 +266,14 @@ pub struct CustomerDto {
     /// Number of orders this customer placed (COUNT over LEFT JOIN).
     #[sea_orm(from_expr = "count((entity::order::Entity, entity::order::Column::Id))")]
     pub order_count: i64,
-    /// Total spent excluding cancelled orders, in stored minor units
-    /// (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).
+    /// Total spent excluding cancelled orders, in minor units of the base
+    /// currency (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).
     ///
-    /// No currency conversion happens: the demo store sells in its base
-    /// currency, and the dashboard/report revenue figures are the same sum
-    /// restricted to the base currency.
+    /// No currency conversion happens: like the dashboard/report revenue
+    /// figures, this total sums base-currency orders only, so the UI can
+    /// render it with the base currency's scale.
     #[sea_orm(
-        from_expr = "cast_bigint(coalesce(sum_where_not((entity::order::Entity, entity::order::Column::TotalAmountMinor), (entity::order::Entity, entity::order::Column::Status), entity::order::OrderStatus::Cancelled), 0))"
+        from_expr = "cast_bigint(coalesce(sum_where_not_in_base((entity::order::Entity, entity::order::Column::TotalAmountMinor), (entity::order::Entity, entity::order::Column::Status), entity::order::OrderStatus::Cancelled, (entity::currency::Entity, entity::currency::Column::IsBase)), 0))"
     )]
     pub total_spent_minor: i64,
 }

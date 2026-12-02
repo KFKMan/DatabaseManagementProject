@@ -38,6 +38,7 @@
 	$effect(() => {
 		if (open) {
 			form = { customer_id: null, items: [emptyLine()] };
+			orderCurrency = currency.base.code;
 			fieldErrors = {};
 			step = 1;
 		}
@@ -47,9 +48,25 @@
 		return { product_id: null, quantity: '1' };
 	}
 
+	/**
+	 * The currency of this order. The API derives the order currency from its
+	 * products and rejects mixed lines, so the picker below is filtered to one
+	 * currency at a time and every total uses that currency's scale.
+	 */
+	let orderCurrency = $state('');
+	let currencyOptions = $derived(currency.list.length > 0 ? currency.list : [currency.base]);
+	let activeCurrency = $derived(
+		currencyOptions.find((row) => row.code === orderCurrency) ?? currency.base
+	);
+	let availableProducts = $derived(
+		products.filter((product) => product.currency === activeCurrency.code)
+	);
+
 	let orderTotal = $derived(form.items.reduce((sum, line) => sum + lineTotal(line), 0));
-	/** Creating mixed-currency orders is rejected by the API, so one scale renders the form total. */
-	let orderMeta = $derived(lineMeta(form.items[0] ?? emptyLine()));
+	let orderMeta = $derived<MoneyMeta>({
+		currency: activeCurrency.code,
+		minor_unit: activeCurrency.minor_unit
+	});
 
 	/** The chosen customer, resolved for the review step. */
 	const wizardCustomer = $derived(customers.find((row) => row.id === form.customer_id) ?? null);
@@ -73,6 +90,10 @@
 			return;
 		}
 		if (step === 2) {
+			if (availableProducts.length === 0) {
+				toasts.error(i18n.t('orders.noProductsInCurrency', { currency: orderCurrency }));
+				return;
+			}
 			const itemErrors = Object.fromEntries(
 				Object.entries(errors).filter(([key]) => key.startsWith('items.'))
 			);
@@ -109,6 +130,19 @@
 
 	function removeLine(index: number): void {
 		form.items = form.items.filter((_, position) => position !== index);
+		fieldErrors = {};
+	}
+
+	/** Switching currency drops lines whose product is not priced in it. */
+	function changeCurrency(code: string): void {
+		orderCurrency = code;
+		const usable = new Set(
+			products.filter((product) => product.currency === code).map((product) => product.id)
+		);
+		const kept = form.items.filter(
+			(line) => line.product_id === null || usable.has(line.product_id)
+		);
+		form.items = kept.length > 0 ? kept : [emptyLine()];
 		fieldErrors = {};
 	}
 
@@ -233,6 +267,33 @@
 
 		{#if step === 2}
 			<div class="space-y-3">
+				<div class="grid gap-2 sm:grid-cols-[minmax(0,14rem)_1fr] sm:items-end">
+					<div>
+						<label class="label" for="order-currency">{i18n.t('orders.currency')}</label>
+						<select
+							id="order-currency"
+							class="input py-2 text-sm"
+							bind:value={orderCurrency}
+							onchange={(event) => changeCurrency(event.currentTarget.value)}
+						>
+							{#each currencyOptions as row (row.code)}
+								<option value={row.code}>{row.code} — {row.name} ({row.symbol})</option>
+							{/each}
+						</select>
+					</div>
+					<p class="text-xs leading-relaxed text-slate-500 sm:pb-2">
+						{i18n.t('orders.currencyHint')}
+					</p>
+				</div>
+
+				{#if availableProducts.length === 0}
+					<p
+						class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
+					>
+						{i18n.t('orders.noProductsInCurrency', { currency: orderCurrency })}
+					</p>
+				{/if}
+
 				<div class="flex items-center justify-between">
 					<h3 class="text-sm font-semibold text-slate-900">{i18n.t('orders.itemsTitle')}</h3>
 					<button
@@ -275,7 +336,7 @@
 									bind:value={line.product_id}
 								>
 									<option value={null}>{i18n.t('orders.selectProduct')}</option>
-									{#each products as item (item.id)}
+									{#each availableProducts as item (item.id)}
 										<option value={item.id}>
 											{item.name} — {formatMoney(item.price_minor, moneyMeta(item), i18n.locale)}
 										</option>
@@ -383,7 +444,9 @@
 						type="button"
 						class="btn btn-primary"
 						onclick={goNext}
-						disabled={customers.length === 0 || products.length === 0}
+						disabled={customers.length === 0 ||
+							products.length === 0 ||
+							(step === 2 && availableProducts.length === 0)}
 					>
 						{i18n.t('orders.wizard.next')}
 						<Icon name="chevronRight" class="size-4" />
@@ -392,7 +455,10 @@
 					<button
 						type="submit"
 						class="btn btn-primary"
-						disabled={saving || customers.length === 0 || products.length === 0}
+						disabled={saving ||
+							customers.length === 0 ||
+							products.length === 0 ||
+							availableProducts.length === 0}
 					>
 						{#if saving}
 							<Icon name="refresh" class="size-4 animate-spin" />

@@ -72,6 +72,25 @@ fn counted_sorts_order_by_the_count_the_page_shows() {
     );
 }
 
+/// The customer list renders "spent" with the base currency's scale, so the
+/// aggregate must ignore orders priced in another currency — and customers
+/// without any order must still appear with a zero total.
+#[test]
+fn customer_spend_counts_base_currency_orders_only() {
+    let query = SeaOrmCustomerRepository::customer_query()
+        .into_partial_model::<CustomerDto>()
+        .into_statement(DbBackend::Postgres)
+        .sql;
+    assert!(
+        query.contains(r#""currencies"."is_base""#),
+        "customer spend reads the joined base-currency flag: {query}"
+    );
+    assert!(
+        query.contains(r#"LEFT JOIN "currencies""#),
+        "customers without orders are kept by a LEFT JOIN: {query}"
+    );
+}
+
 /// A `LIMIT/OFFSET` page is only correct when the order is total: every
 /// branch must end with the primary key, otherwise equal keys may swap
 /// between two requests and a row is shown twice (or never).

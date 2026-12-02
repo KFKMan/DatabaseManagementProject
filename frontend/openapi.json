@@ -10,7 +10,7 @@
 		"license": {
 			"name": "MIT"
 		},
-		"version": "1.0.0"
+		"version": "1.1.0"
 	},
 	"paths": {
 		"/api/categories": {
@@ -1861,7 +1861,7 @@
 					"total_spent_minor": {
 						"type": "integer",
 						"format": "int64",
-						"description": "Total spent excluding cancelled orders, in stored minor units\n(COALESCE(SUM(CASE ... END), 0) cast to BIGINT).\n\nNo currency conversion happens: the demo store sells in its base\ncurrency, and the dashboard/report revenue figures are the same sum\nrestricted to the base currency."
+						"description": "Total spent excluding cancelled orders, in minor units of the base\ncurrency (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).\n\nNo currency conversion happens: like the dashboard/report revenue\nfigures, this total sums base-currency orders only, so the UI can\nrender it with the base currency's scale."
 					}
 				}
 			},
@@ -2006,7 +2006,7 @@
 					},
 					"version": {
 						"type": "string",
-						"example": "1.0.0"
+						"example": "1.1.0"
 					}
 				}
 			},
@@ -2457,7 +2457,7 @@
 								"total_spent_minor": {
 									"type": "integer",
 									"format": "int64",
-									"description": "Total spent excluding cancelled orders, in stored minor units\n(COALESCE(SUM(CASE ... END), 0) cast to BIGINT).\n\nNo currency conversion happens: the demo store sells in its base\ncurrency, and the dashboard/report revenue figures are the same sum\nrestricted to the base currency."
+									"description": "Total spent excluding cancelled orders, in minor units of the base\ncurrency (COALESCE(SUM(CASE ... END), 0) cast to BIGINT).\n\nNo currency conversion happens: like the dashboard/report revenue\nfigures, this total sums base-currency orders only, so the UI can\nrender it with the base currency's scale."
 								}
 							}
 						}

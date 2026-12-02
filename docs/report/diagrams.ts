@@ -9,7 +9,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const diagrams = join(root, "docs", "diagrams");
 
-const sources = ["architecture.dot", "eer.dot", "order-lifecycle.dot"];
+const sources = [
+  "architecture.dot",
+  "er-chen.dot",
+  "eer.dot",
+  "relational.dot",
+  "order-lifecycle.dot",
+];
 
 let dotVersion = "";
 try {

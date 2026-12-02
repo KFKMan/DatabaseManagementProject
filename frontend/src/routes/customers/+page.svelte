@@ -181,7 +181,7 @@
 					aria-busy={crud.loading}
 					aria-label={i18n.t('customers.title')}
 				>
-					<table class="w-full min-w-[620px] border-collapse lg:min-w-[940px]">
+					<table class="w-full min-w-[620px] border-collapse lg:min-w-[880px]">
 						<thead class="bg-slate-50/80">
 							<tr>
 								<th class="table-th w-10 pr-0">
@@ -206,8 +206,10 @@
 									dir={crud.sortDir}
 									onsort={(field) => crud.toggleSort(field)}
 								/>
-								<th class="table-th hidden lg:table-cell">{i18n.t('customers.table.phone')}</th>
-								<th class="table-th hidden xl:table-cell">{i18n.t('customers.table.address')}</th>
+								<th class="table-th hidden min-[1400px]:table-cell"
+									>{i18n.t('customers.table.phone')}</th
+								>
+								<th class="table-th hidden 2xl:table-cell">{i18n.t('customers.table.address')}</th>
 								<SortTh
 									label={i18n.t('customers.table.orders')}
 									field="orders"
@@ -236,32 +238,40 @@
 											onchange={() => crud.toggleRow(customer.id)}
 										/>
 									</td>
-									<td class="table-td">
-										<div class="flex items-center gap-3">
+									<td class="table-td max-w-56">
+										<div class="flex min-w-0 items-center gap-3">
 											<span
 												class="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-100 to-violet-100 text-xs font-bold text-brand-800 ring-1 ring-brand-100 ring-inset"
 											>
 												{initials(customer)}
 											</span>
-											<p class="truncate font-medium text-slate-900">
+											<p
+												class="truncate font-medium text-slate-900"
+												title={`${customer.first_name} ${customer.last_name}`}
+											>
 												{customer.first_name}
 												{customer.last_name}
 											</p>
 										</div>
 									</td>
-									<td class="table-td max-w-56">
+									<td class="table-td max-w-48">
 										<a
 											href="mailto:{customer.email}"
 											class="block truncate text-brand-700 hover:underline"
+											title={customer.email}
 										>
 											{customer.email}
 										</a>
 									</td>
-									<td class="table-td hidden whitespace-nowrap text-slate-600 lg:table-cell">
+									<td
+										class="table-td hidden whitespace-nowrap text-slate-600 min-[1400px]:table-cell"
+									>
 										{customer.phone}
 									</td>
-									<td class="table-td hidden max-w-56 xl:table-cell">
-										<p class="truncate text-slate-600">{customer.address}</p>
+									<td class="table-td hidden max-w-44 2xl:table-cell">
+										<p class="truncate text-slate-600" title={customer.address}>
+											{customer.address}
+										</p>
 									</td>
 									<td class="table-td text-center">
 										<span class="chip">{customer.order_count}</span>

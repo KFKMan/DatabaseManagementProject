@@ -1,0 +1,63 @@
+// Referential-integrity graph of the relational schema (source for
+// docs/diagrams/relational.svg). Regenerate with: deno task report:diagrams.
+//
+// Every box is a relation; every arrow starts at the foreign key and points to
+// the referenced primary key. Solid arrows are ON DELETE CASCADE, dashed
+// arrows are ON DELETE RESTRICT, and the label names the foreign-key column
+// and its action. All columns are listed in the enhanced diagram (eer.svg).
+digraph relational {
+  graph [
+    rankdir=TB,
+    bgcolor="white",
+    pad=0.14,
+    nodesep=0.55,
+    ranksep=0.55,
+    fontname="Times New Roman",
+    splines=true
+  ];
+  node [
+    shape=box,
+    fontname="Times New Roman",
+    fontsize=10.5,
+    color="#000000",
+    penwidth=1.0,
+    margin="0.14,0.08"
+  ];
+  edge [
+    color="#000000",
+    penwidth=1.0,
+    fontname="Times New Roman",
+    fontsize=8,
+    fontcolor="#000000",
+    arrowsize=0.75
+  ];
+
+  currencies [label="currencies"];
+  categories [label="categories"];
+  suppliers [label="suppliers"];
+  customers [label="customers"];
+  products [label="products"];
+  orders [label="orders"];
+  order_items [label="order_items"];
+
+  // dir=back keeps the arrowhead on the referenced (primary key) side while
+  // letting the ranking place parent tables above their children.
+  categories -> products [dir=back, style=dashed, label="category_id\nRESTRICT"];
+  suppliers -> products [dir=back, style=dashed, label="supplier_id\nRESTRICT"];
+  currencies -> products [dir=back, style=dashed, label="currency_code\nRESTRICT"];
+  currencies -> orders [dir=back, style=dashed, label="currency_code\nRESTRICT"];
+  currencies -> order_items [dir=back, style=dashed, label="currency_code\nRESTRICT"];
+  products -> order_items [dir=back, style=dashed, label="product_id\nRESTRICT"];
+
+  customers -> orders [dir=back, label="customer_id\nCASCADE"];
+  orders -> order_items [dir=back, label="order_id\nCASCADE"];
+
+  // Keep the four source tables in a predictable order and the two child
+  // tables under them, so the arrows do not cross the labels of other boxes.
+  { rank=same; currencies; categories; suppliers; customers; }
+  { rank=same; products; orders; }
+  currencies -> categories [style=invis];
+  categories -> suppliers [style=invis];
+  suppliers -> customers [style=invis];
+  products -> orders [style=invis];
+}

@@ -222,6 +222,27 @@ test('language switch translates the UI and survives a reload', async ({ page })
 	await expect(page.getByRole('heading', { name: 'Mağazaya genel bakış' })).toBeVisible();
 });
 
+test('an explicit theme choice survives a reload and beats the OS scheme', async ({ page }) => {
+	// Start on a dark OS and pick light: auto would follow the OS, so staying
+	// light would prove the explicit choice was stored without cookie consent.
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await mockApi(page);
+	await page.goto('/');
+
+	await page.getByTitle('Light').click();
+	await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+
+	await page.reload();
+	await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+	await expect(page.getByTitle('Light')).toHaveAttribute('aria-pressed', 'true');
+
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.getByTitle('Dark').click();
+	await page.reload();
+	await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+	await expect(page.getByTitle('Dark')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('cookie banner asks once and remembers the refusal', async ({ page }) => {
 	await mockApi(page);
 	await page.goto('/');
@@ -354,6 +375,43 @@ test('editing a customer refreshes the row from its detail endpoint', async ({ p
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByLabel('Phone')).toHaveValue('+90 505 999 88 77');
 	await expect(dialog.getByLabel('E-mail')).toHaveValue('ayse@example.com');
+});
+
+test('the customers table fits its card and keeps row actions visible', async ({ page }) => {
+	await mockApi(page);
+
+	for (const width of [1280, 1440, 1536]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/customers');
+
+		const scroller = page.locator('.table-scroll');
+		await expect(scroller).toBeVisible();
+		const sizes = await scroller.evaluate((el) => ({
+			scroll: el.scrollWidth,
+			client: el.clientWidth
+		}));
+		expect(sizes.scroll, `${width}px table overflow`).toBeLessThanOrEqual(sizes.client + 1);
+
+		const lastDelete = page.getByRole('button', { name: /^Delete: / }).last();
+		const buttonBox = await lastDelete.boundingBox();
+		const scrollerBox = await scroller.boundingBox();
+		expect(buttonBox && scrollerBox).toBeTruthy();
+		if (buttonBox && scrollerBox) {
+			expect(buttonBox.x + buttonBox.width, `${width}px clipped row actions`).toBeLessThanOrEqual(
+				scrollerBox.x + scrollerBox.width + 1
+			);
+		}
+	}
+});
+
+test('the currencies page shows the base currency and the ISO table', async ({ page }) => {
+	await mockApi(page);
+	await page.goto('/currencies');
+
+	await expect(page.getByRole('heading', { name: 'Currencies', level: 2 })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Turkish Lira' })).toBeVisible();
+	await expect(page.getByText('Base currency')).toBeVisible();
+	await expect(page.getByRole('row').filter({ hasText: 'USD' })).toContainText('US Dollar');
 });
 
 test('mobile layout does not overflow and the drawer closes with Escape', async ({ page }) => {

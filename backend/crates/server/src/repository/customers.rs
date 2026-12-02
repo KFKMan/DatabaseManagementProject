@@ -13,6 +13,10 @@ impl SeaOrmCustomerRepository {
     pub(super) fn customer_query() -> sea_orm::Select<Customer> {
         Customer::find()
             .join_rev(JoinType::LeftJoin, entity::order::Relation::Customer.def())
+            // `total_spent_minor` below counts base-currency orders only, so
+            // the aggregate needs the joined currency row. LEFT JOIN keeps
+            // customers who have not ordered anything yet in the result.
+            .join(JoinType::LeftJoin, entity::order::Relation::Currency.def())
             .group_by(customer::Column::Id)
     }
 

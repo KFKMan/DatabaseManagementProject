@@ -5,7 +5,15 @@ describe('nav', () => {
 	it('exposes the closed set of sections and items', () => {
 		expect(navGroups).toHaveLength(3);
 		const hrefs = navGroups.flatMap((g) => g.items.map((i) => i.href));
-		expect(hrefs).toEqual(['/', '/products', '/customers', '/orders', '/reports', '/catalog']);
+		expect(hrefs).toEqual([
+			'/',
+			'/products',
+			'/customers',
+			'/orders',
+			'/reports',
+			'/catalog',
+			'/currencies'
+		]);
 	});
 
 	it('matches the exact root only for the dashboard href', () => {
@@ -27,5 +35,6 @@ describe('nav', () => {
 	it('types every href as a known route', () => {
 		const check = (href: NavHref) => href;
 		expect(check('/reports')).toBe('/reports');
+		expect(check('/currencies')).toBe('/currencies');
 	});
 });

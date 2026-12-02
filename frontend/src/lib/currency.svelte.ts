@@ -49,9 +49,14 @@ class CurrencyStore {
 		}
 	}
 
+	/** The metadata row for one ISO code, when the table is loaded. */
+	row(code: string): Currency | undefined {
+		return this.list.find((item) => item.code === code);
+	}
+
 	/** Details for one ISO code, fetched only when the list lacks it. */
 	async detail(code: string): Promise<Currency | undefined> {
-		const known = this.list.find((row) => row.code === code);
+		const known = this.row(code);
 		if (known) return known;
 		try {
 			const row = await api.currency(code);
